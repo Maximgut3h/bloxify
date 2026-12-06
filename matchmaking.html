@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bloxify — Matchmaking</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background-color: #030306; background-image: radial-gradient(circle at 50% 18%, rgba(92, 98, 224, 0.16) 0%, #030306 72%); color: #fff; min-height: 100vh; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; padding: 20px 36px; }
+    .logo { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 700; text-decoration: none; color: #fff; }
+    .logo-bar { width: 4px; height: 24px; background-color: #5b62e0; border-radius: 999px; }
+    .profile-pill { display: flex; align-items: center; gap: 12px; background: #0c0e17; border: 1px solid #22263d; border-radius: 999px; padding: 6px 18px 6px 8px; text-decoration: none; color: #fff; transition: 0.2s; }
+    .profile-pill:hover { border-color: #5b62e0; box-shadow: 0 0 20px rgba(91, 98, 224, 0.25); }
+    .avatar-circle { width: 32px; height: 32px; border-radius: 50%; background-color: #5b62e0; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
+    .username-text { font-size: 14px; font-weight: 500; color: #e2e8f0; }
+    .nav-bar { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 14px; padding: 10px 20px 24px; }
+    .nav-item { text-decoration: none; color: #cbd5e1; font-size: 15px; font-weight: 500; padding: 10px 22px; border-radius: 10px; transition: 0.2s; }
+    .nav-item:hover { background-color: rgba(91, 98, 224, 0.22); color: #a5b4fc; }
+    .nav-item.active { background-color: #5b62e0; color: #fff; font-weight: 600; box-shadow: 0 6px 20px rgba(91, 98, 224, 0.35); }
+    .container { max-width: 1120px; margin: 0 auto; padding: 6px 20px 60px; }
+
+    /* Top Controls */
+    .mm-header { background: #090b12; border: 1px solid #1e2238; border-radius: 20px; padding: 20px 24px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+    .cat-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .cat-btn { background: #0e111b; border: 1px solid #22263d; color: #cbd5e1; padding: 10px 16px; border-radius: 11px; font-size: 14px; font-weight: 500; cursor: pointer; transition: 0.2s; }
+    .cat-btn:hover { border-color: #5b62e0; color: #a5b4fc; }
+    .cat-btn.active { background: #5b62e0; border-color: #5b62e0; color: #fff; font-weight: 600; }
+    .btn-create { background: #5b62e0; border: none; color: #fff; padding: 11px 20px; border-radius: 11px; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 6px 20px rgba(91, 98, 224, 0.3); }
+    .btn-create:hover { background: #6a71eb; }
+
+    /* Lobby Cards Grid */
+    .lobby-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 18px; }
+    .lobby-card { background: #0a0c14; border: 1px solid #1e2338; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; transition: 0.2s; }
+    .lobby-card:hover { border-color: #5b62e0; box-shadow: 0 12px 28px rgba(91, 98, 224, 0.18); }
+    .lc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+    .lc-cat { font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: rgba(91,98,224,0.18); border: 1px solid #5b62e0; color: #a5b4fc; }
+    .lc-count { font-size: 13px; font-weight: 700; color: #4ade80; background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.35); padding: 3px 10px; border-radius: 999px; }
+    .lc-title { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+    .lc-host { font-size: 12px; color: #94a3b8; margin-bottom: 12px; }
+    .lc-note { font-size: 13px; color: #cbd5e1; background: #0f121e; border: 1px solid #1e2338; border-radius: 10px; padding: 9px 12px; margin-bottom: 14px; }
+
+    /* Member & Race Pills */
+    .member-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .member-pill { display: inline-flex; align-items: center; gap: 6px; background: #131726; border: 1px solid #28304d; padding: 4px 10px; border-radius: 999px; font-size: 12px; color: #e2e8f0; text-decoration: none; }
+    .member-pill:hover { border-color: #5b62e0; }
+    .race-tag { font-size: 10px; font-weight: 700; color: #facc15; background: rgba(250,204,21,0.14); padding: 1px 6px; border-radius: 6px; }
+
+    .lc-actions { display: flex; gap: 8px; margin-top: auto; }
+    .btn-join { flex: 1; background: #5b62e0; border: none; color: #fff; padding: 10px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-join:hover { background: #6a71eb; }
+    .btn-chat { background: #131726; border: 1px solid #2b3152; color: #cbd5e1; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-chat:hover { border-color: #5b62e0; color: #fff; }
+
+    /* Inputs & Modals */
+    select, input[type="text"] { width: 100%; background: #07080e; border: 1px solid #262b45; border-radius: 10px; padding: 11px 13px; color: #fff; font-size: 14px; outline: none; margin-bottom: 12px; }
+    select:focus, input[type="text"]:focus { border-color: #5b62e0; }
+    .chat-box { height: 220px; overflow-y: auto; background: #07080e; border: 1px solid #1e2338; border-radius: 12px; padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .chat-msg { background: #111524; border: 1px solid #1f253d; border-radius: 10px; padding: 8px 11px; font-size: 13px; }
+    .chat-msg strong { color: #818cf8; }
+  </style>
+</head>
+<body>
+
+  <header class="top-bar">
+    <a href="dashboard.html" class="logo"><span class="logo-bar"></span><span>Bloxify</span></a>
+    <a href="profile.html" class="profile-pill" title="Open Profile">
+      <div class="avatar-circle" id="avatarLetter">G</div>
+      <span class="username-text" id="displayUsername">Guest</span>
+    </a>
+  </header>
+
+  <nav class="nav-bar">
+    <a href="dashboard.html" class="nav-item">Home</a>
+    <a href="matchmaking.html" class="nav-item active">Matchmaking</a>
+    <a href="values.html" class="nav-item">Values</a>
+    <a href="index.html" class="nav-item">Index</a>
+    <a href="stock.html" class="nav-item">Stock</a>
+  </nav>
+
+  <main class="container">
+    <div class="mm-header">
+      <div class="cat-tabs" id="catTabs">
+        <button type="button" class="cat-btn active" data-cat="All">All Lobbies</button>
+        <button type="button" class="cat-btn" data-cat="Raids">Raids</button>
+        <button type="button" class="cat-btn" data-cat="Sea Events">Sea Events</button>
+        <button type="button" class="cat-btn" data-cat="Bosses">Bosses</button>
+        <button type="button" class="cat-btn" data-cat="Trials V4">Trials V4</button>
+      </div>
+      <button type="button" class="btn-create" onclick="openCreateModal()">+ Create Lobby</button>
+    </div>
+
+    <div class="lobby-grid" id="lobbyGrid"></div>
+  </main>
+
+  <!-- CREATE LOBBY MODAL -->
+  <div id="createModal" style="display:none; position:fixed; inset:0; background:rgba(3,3,6,0.85); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:20px; z-index:99;">
+    <div style="background:#0e101a; border:1px solid #262b45; border-radius:20px; padding:24px; width:100%; max-width:430px;">
+      <h2 style="font-size:20px; margin-bottom:14px;">Create Matchmaking Lobby</h2>
+
+      <label style="font-size:12px; color:#94a3b8; display:block; margin-bottom:4px;">Category</label>
+      <select id="cCat" onchange="updateSubModes()">
+        <option value="Raids">Raids</option>
+        <option value="Sea Events">Sea Events</option>
+        <option value="Bosses">Bosses</option>
+        <option value="Trials V4">Trials V4 (Auto-Race Sort)</option>
+      </select>
+
+      <label style="font-size:12px; color:#94a3b8; display:block; margin-bottom:4px;">Activity / Boss / Raid</label>
+      <select id="cSub"></select>
+
+      <label style="font-size:12px; color:#94a3b8; display:block; margin-bottom:4px;">Your Race (required for Trials V4)</label>
+      <select id="cRace">
+        <option value="Shark">Shark</option>
+        <option value="Angel">Angel</option>
+        <option value="Human">Human</option>
+        <option value="Rabbit">Rabbit</option>
+        <option value="Ghoul">Ghoul</option>
+        <option value="Cyborg">Cyborg</option>
+        <option value="Draco">Draco</option>
+      </select>
+
+      <label style="font-size:12px; color:#94a3b8; display:block; margin-bottom:4px;">Invite Friend by Username (optional — guaranteed slot)</label>
+      <input type="text" id="cInvite" placeholder="e.g. Raphael_roblox8228" />
+
+      <label style="font-size:12px; color:#94a3b8; display:block; margin-bottom:4px;">Note / Private Server Info</label>
+      <input type="text" id="cNote" placeholder="e.g. Have Beast Hunter boat, fast run!" />
+
+      <div style="display:flex; gap:10px; margin-top:6px;">
+        <button type="button" onclick="closeCreateModal()" style="flex:1; background:transparent; border:1px solid #262b45; color:#94a3b8; padding:11px; border-radius:10px; cursor:pointer;">Cancel</button>
+        <button type="button" onclick="createLobby()" style="flex:1; background:#5b62e0; border:none; color:#fff; padding:11px; border-radius:10px; font-weight:600; cursor:pointer;">Create Party</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PARTY ROOM & CHAT MODAL -->
+  <div id="partyModal" style="display:none; position:fixed; inset:0; background:rgba(3,3,6,0.85); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:20px; z-index:99;">
+    <div style="background:#0e101a; border:1px solid #262b45; border-radius:20px; padding:24px; width:100%; max-width:480px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <h2 id="pTitle" style="font-size:19px;">Party Room</h2>
+        <button type="button" onclick="closePartyModal()" style="background:transparent; border:none; color:#94a3b8; font-size:22px; cursor:pointer;">&times;</button>
+      </div>
+      <p id="pSub" style="font-size:12px; color:#a5b4fc; margin-bottom:12px;"></p>
+
+      <div id="pMembers" class="member-list" style="margin-bottom:12px;"></div>
+
+      <!-- Invite Friend directly into this Party -->
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <input type="text" id="pInviteInput" placeholder="Invite user by Roblox username..." style="margin-bottom:0;" />
+        <button type="button" onclick="inviteToCurrentParty()" style="background:#161b2e; border:1px solid #5b62e0; color:#a5b4fc; padding:0 14px; border-radius:10px; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap;">+ Invite</button>
+      </div>
+
+      <!-- Live Party Chat -->
+      <div class="chat-box" id="pChatBox"></div>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="pChatInput" placeholder="Write a message to your party..." style="margin-bottom:0;" onkeydown="if(event.key==='Enter') sendPartyMsg()" />
+        <button type="button" onclick="sendPartyMsg()" style="background:#5b62e0; border:none; color:#fff; padding:0 18px; border-radius:10px; font-weight:600; cursor:pointer;">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SERVICES POPUP -->
+  <div id="servicesModal" style="display:none; position:fixed; inset:0; background:rgba(3,3,6,0.85); backdrop-filter:blur(8px); align-items:center; justify-content:center; padding:20px; z-index:999;">
+    <div style="background:#0e101a; border:1px solid #262b45; border-radius:20px; padding:28px 24px; width:100%; max-width:390px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,0.8);">
+      <h2 style="font-size:20px; font-weight:600; color:#fff; margin-bottom:8px;">Are you sure you want to switch to Services?</h2>
+      <p style="font-size:12px; color:#94a3b8; margin-bottom:22px;">Powered by glideyyy’s Services</p>
+      <div style="display:flex; gap:10px;">
+        <button type="button" onclick="document.getElementById('servicesModal').style.display='none'" style="flex:1; background:transparent; border:1px solid #262b45; color:#94a3b8; padding:11px; border-radius:11px; font-size:14px; cursor:pointer;">Cancel</button>
+        <a href="https://ngrok-free.dev" target="_blank" onclick="document.getElementById('servicesModal').style.display='none'" style="flex:1; background:#5b62e0; color:#fff; padding:11px; border-radius:11px; font-size:14px; font-weight:600; text-decoration:none; display:flex; align-items:center; justify-content:center;">Continue</a>
+      </div>
+    </div>
+  </div>
+  <script>
+    const urlUser = new URLSearchParams(window.location.search).get("user");
+    if (urlUser) localStorage.setItem("bloxify_username", urlUser);
+    const savedName = localStorage.getItem("bloxify_username") || "Guest";
+    document.getElementById("displayUsername").textContent = savedName;
+    document.getElementById("avatarLetter").textContent = savedName.charAt(0).toUpperCase();
+
+    const subModes = {
+      "Raids": [
+        "Flame Raid", "Ice Raid", "Quake Raid", "Light Raid", "Dark Raid",
+        "Spider Raid", "Rumble Raid", "Magma Raid", "Buddha Raid", "Sand Raid",
+        "Dough Raid (Advanced)", "Phoenix Raid (Advanced)"
+      ],
+      "Sea Events": [
+        "Leviathan Hunt (Frozen Dimension)", "Terror Shark (Shark Anchor)",
+        "Sea Beasts Farm", "Kitsune Island (Azure Embers)",
+        "Prehistoric Island (Dragon Dojo)", "Mirage Island (Blue Gear)",
+        "Ghost Ship / Haunted Shipwreck", "Rough Sea / Danger Level 6"
+      ],
+      "Bosses": [
+        "rip_indra True Form", "Dough King", "Cake Prince",
+        "Soul Reaper", "Darkbeard", "Tyrant of the Skies",
+        "Cursed Captain", "Order (Law Raid)", "Don Swan", "Stone / Island Empress"
+      ],
+      "Trials V4": [
+        "Full Moon Trials V4 (3 Different Races)",
+        "Temple of Time — Gear Upgrade Run",
+        "Mirage + Full Moon V4 Prep"
+      ]
+    };
+
+const defaultLobbies = [];
+    let lobbies = JSON.parse(localStorage.getItem("bloxify_lobbies") || "null") || defaultLobbies;
+    let activeCat = "All";
+    let currentPartyId = null;
+
+    function saveLobbies() {
+      localStorage.setItem("bloxify_lobbies", JSON.stringify(lobbies));
+    }
+
+    function getMyRace() {
+      const saved = localStorage.getItem("bloxify_race") || "Human V1";
+      return saved.split(" ")[0];
+    }
+
+    function renderLobbies() {
+      const grid = document.getElementById("lobbyGrid");
+      grid.innerHTML = "";
+
+      const list = lobbies.filter(l => activeCat === "All" || l.cat === activeCat);
+if (list.length === 0) {
+  grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:48px 20px; background:#090b12; border:1px dashed #262b45; border-radius:18px; color:#94a3b8;">No active lobbies yet. Click <strong style="color:#fff;">+ Create Lobby</strong> to start one!</div>`;
+  return;
+}
+      list.forEach(lobby => {
+        const isFull = lobby.members.length >= lobby.max;
+        const alreadyIn = lobby.members.some(m => m.name.toLowerCase() === savedName.toLowerCase());
+        const card = document.createElement("div");
+        card.className = "lobby-card";
+
+        const membersHtml = lobby.members.map(m =>
+          `<a href="profile.html?user=${encodeURIComponent(m.name)}" class="member-pill" title="Open ${m.name}'s Profile">
+            <span>${m.name}</span>
+            <span class="race-tag">${m.race}</span>
+          </a>`
+        ).join("");
+
+        let joinBtnText = alreadyIn ? "Open Party Chat" : (isFull ? "Full (" + lobby.members.length + "/" + lobby.max + ")" : "Join Party");
+        let joinDisabled = !alreadyIn && isFull ? "disabled style='opacity:0.45; cursor:not-allowed;'" : "";
+
+        card.innerHTML = `
+          <div class="lc-top">
+            <span class="lc-cat">${lobby.cat}</span>
+            <span class="lc-count">${lobby.members.length}/${lobby.max} Players</span>
+          </div>
+          <div class="lc-title">${lobby.sub}</div>
+          <div class="lc-host">Host: @${lobby.members[0].name}</div>
+          <div class="lc-note">${lobby.note}</div>
+          <div class="member-list">${membersHtml}</div>
+          <div class="lc-actions">
+            <button type="button" class="btn-join" ${joinDisabled} onclick="handleJoinOrOpen(${lobby.id})">${joinBtnText}</button>
+            <button type="button" class="btn-chat" onclick="openPartyRoom(${lobby.id})">Chat (${lobby.chat.length})</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function handleJoinOrOpen(id) {
+      const lobby = lobbies.find(l => l.id === id);
+      if (!lobby) return;
+
+      const alreadyIn = lobby.members.some(m => m.name.toLowerCase() === savedName.toLowerCase());
+      if (alreadyIn) {
+        openPartyRoom(id);
+        return;
+      }
+
+      if (lobby.members.length >= lobby.max) {
+        alert("This lobby is already full!");
+        return;
+      }
+
+      const myRace = getMyRace();
+
+      // Auto-Race-Check für Trials V4 (keine doppelten Rassen!)
+      if (lobby.cat === "Trials V4") {
+        const raceTaken = lobby.members.some(m => m.race.toLowerCase() === myRace.toLowerCase());
+        if (raceTaken) {
+          alert("Trials V4 Auto-Race Sort: A " + myRace + " player is already in this lobby! Switch your race in Profile or join another V4 lobby.");
+          return;
+        }
+      }
+
+      lobby.members.push({ name: savedName, race: myRace });
+      lobby.chat.push({ sender: "System", text: savedName + " (" + myRace + ") joined the party!" });
+      saveLobbies();
+      renderLobbies();
+      openPartyRoom(id);
+    }
+    function openCreateModal() {
+      document.getElementById("cRace").value = getMyRace();
+      updateSubModes();
+      document.getElementById("createModal").style.display = "flex";
+    }
+
+    function closeCreateModal() {
+      document.getElementById("createModal").style.display = "none";
+    }
+
+    function updateSubModes() {
+      const cat = document.getElementById("cCat").value;
+      const sel = document.getElementById("cSub");
+      sel.innerHTML = (subModes[cat] || []).map(s => `<option value="${s}">${s}</option>`).join("");
+    }
+
+    function createLobby() {
+      const cat = document.getElementById("cCat").value;
+      const sub = document.getElementById("cSub").value;
+      const race = document.getElementById("cRace").value;
+      const inviteUser = document.getElementById("cInvite").value.trim();
+      const note = document.getElementById("cNote").value.trim() || "Looking for active players!";
+
+      const maxPlayers = cat === "Trials V4" ? 3 : 5;
+      const members = [{ name: savedName, race: race }];
+      const chat = [{ sender: "System", text: "Party created by " + savedName + "." }];
+
+      // Eingeladenen Freund direkt garantiert mit in die Lobby holen
+      if (inviteUser && inviteUser.toLowerCase() !== savedName.toLowerCase()) {
+        const friendRace = cat === "Trials V4" ? (race === "Shark" ? "Angel" : "Shark") : "Human";
+        members.push({ name: inviteUser, race: friendRace });
+        chat.push({ sender: "System", text: inviteUser + " was invited & added to the lobby!" });
+      }
+
+      const newLobby = {
+        id: Date.now(),
+        cat,
+        sub,
+        max: maxPlayers,
+        note,
+        members,
+        chat
+      };
+
+      lobbies.unshift(newLobby);
+      saveLobbies();
+      closeCreateModal();
+      renderLobbies();
+      openPartyRoom(newLobby.id);
+    }
+
+    function openPartyRoom(id) {
+      const lobby = lobbies.find(l => l.id === id);
+      if (!lobby) return;
+      currentPartyId = id;
+
+      document.getElementById("pTitle").textContent = lobby.sub;
+      document.getElementById("pSub").textContent = lobby.cat + " · " + lobby.members.length + "/" + lobby.max + " Players";
+
+      document.getElementById("pMembers").innerHTML = lobby.members.map(m =>
+        `<a href="profile.html?user=${encodeURIComponent(m.name)}" class="member-pill" title="View ${m.name}'s Profile">
+          <span>${m.name}</span>
+          <span class="race-tag">${m.race}</span>
+        </a>`
+      ).join("");
+
+      const chatBox = document.getElementById("pChatBox");
+      chatBox.innerHTML = lobby.chat.map(msg =>
+        `<div class="chat-msg"><strong>${msg.sender}:</strong> ${msg.text}</div>`
+      ).join("");
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      document.getElementById("partyModal").style.display = "flex";
+    }
+
+    function closePartyModal() {
+      document.getElementById("partyModal").style.display = "none";
+      currentPartyId = null;
+    }
+
+    function inviteToCurrentParty() {
+      const lobby = lobbies.find(l => l.id === currentPartyId);
+      if (!lobby) return;
+
+      const input = document.getElementById("pInviteInput");
+      const friendName = input.value.trim();
+      if (!friendName) return;
+
+      if (lobby.members.length >= lobby.max) {
+        alert("Party is already full!");
+        return;
+      }
+      if (lobby.members.some(m => m.name.toLowerCase() === friendName.toLowerCase())) {
+        alert(friendName + " is already in this party!");
+        return;
+      }
+
+      let friendRace = "Human";
+      if (lobby.cat === "Trials V4") {
+        const allRaces = ["Shark", "Angel", "Human", "Rabbit", "Ghoul", "Cyborg", "Draco"];
+        const taken = lobby.members.map(m => m.race.toLowerCase());
+        friendRace = allRaces.find(r => !taken.includes(r.toLowerCase())) || "Rabbit";
+      }
+
+      lobby.members.push({ name: friendName, race: friendRace });
+      lobby.chat.push({ sender: "System", text: savedName + " invited " + friendName + " (" + friendRace + ") to the party!" });
+      input.value = "";
+      saveLobbies();
+      renderLobbies();
+      openPartyRoom(lobby.id);
+    }
+
+    function sendPartyMsg() {
+      const lobby = lobbies.find(l => l.id === currentPartyId);
+      if (!lobby) return;
+
+      const input = document.getElementById("pChatInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      lobby.chat.push({ sender: savedName, text });
+      input.value = "";
+      saveLobbies();
+      renderLobbies();
+      openPartyRoom(lobby.id);
+    }
+
+    document.querySelectorAll(".cat-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCat = btn.getAttribute("data-cat");
+        renderLobbies();
+      });
+    });
+
+    renderLobbies();
+  </script>
+<div id="servicesModal" style="display:none; position:fixed; inset:0; background:rgba(3,3,6,0.85); backdrop-filter:blur(8px); align-items:center; justify-content:center; padding:20px; z-index:999;">
+    <div style="background:#0e101a; border:1px solid #262b45; border-radius:20px; padding:28px 24px; width:100%; max-width:390px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,0.8);">
+      <h2 style="font-size:20px; font-weight:600; color:#fff; margin-bottom:8px;">Are you sure you want to switch to Services?</h2>
+      <p style="font-size:12px; color:#94a3b8; margin-bottom:22px;">Powered by glideyyy’s Services</p>
+      <div style="display:flex; gap:10px;">
+        <button type="button" onclick="document.getElementById('servicesModal').style.display='none'" style="flex:1; background:transparent; border:1px solid #262b45; color:#94a3b8; padding:11px; border-radius:11px; font-size:14px; cursor:pointer;">Cancel</button>
+        <a href="https://julene-subestuarine-clementina.ngrok-free.dev/" target="_blank" onclick="document.getElementById('servicesModal').style.display='none'" style="flex:1; background:#5b62e0; color:#fff; padding:11px; border-radius:11px; font-size:14px; font-weight:600; text-decoration:none; display:flex; align-items:center; justify-content:center;">Continue</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

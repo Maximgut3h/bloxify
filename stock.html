@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bloxify — Live Stock</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body {
+      background-color: #030306;
+      background-image: radial-gradient(circle at 50% 25%, rgba(92, 98, 224, 0.16) 0%, #030306 72%);
+      color: #ffffff;
+      min-height: 100vh;
+    }
+
+    /* Top Header & Nav Bar */
+    .top-bar { display: flex; align-items: center; justify-content: space-between; padding: 20px 36px; }
+    .logo { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 700; text-decoration: none; color: #fff; }
+    .logo-bar { width: 4px; height: 24px; background-color: #5b62e0; border-radius: 999px; }
+    .profile-pill { display: flex; align-items: center; gap: 12px; background: #0c0e17; border: 1px solid #22263d; border-radius: 999px; padding: 6px 18px 6px 8px; text-decoration: none; color: #fff; transition: 0.2s; }
+    .profile-pill:hover { border-color: #5b62e0; box-shadow: 0 0 20px rgba(91, 98, 224, 0.25); }
+    .avatar-circle { width: 32px; height: 32px; border-radius: 50%; background-color: #5b62e0; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
+    .username-text { font-size: 14px; font-weight: 500; color: #e2e8f0; }
+
+    .nav-bar { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 14px; padding: 10px 20px 26px; }
+    .nav-item { text-decoration: none; color: #cbd5e1; font-size: 15px; font-weight: 500; padding: 10px 22px; border-radius: 10px; transition: 0.2s; }
+    .nav-item:hover { background-color: rgba(91, 98, 224, 0.22); color: #a5b4fc; }
+    .nav-item.active { background-color: #5b62e0; color: #ffffff; font-weight: 600; box-shadow: 0 6px 20px rgba(91, 98, 224, 0.35); }
+
+    /* Main Container */
+    .container { max-width: 960px; margin: 0 auto; padding: 10px 20px 60px; }
+
+    .dealer-section {
+      background: #090b12;
+      border: 1px solid #1e2238;
+      border-radius: 22px;
+      padding: 24px;
+      margin-bottom: 28px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+    }
+
+    .dealer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #181c2e;
+    }
+
+    .dealer-title-wrap { display: flex; align-items: center; gap: 12px; }
+    .dealer-dot { width: 10px; height: 10px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 12px #4ade80; }
+    .dealer-dot.mirage { background: #a855f7; box-shadow: 0 0 12px #a855f7; }
+    .dealer-title { font-size: 20px; font-weight: 600; }
+
+    .timer-badge {
+      background: #101322;
+      border: 1px solid #282e4d;
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+    .timer-badge span { color: #818cf8; font-weight: 700; font-family: monospace; font-size: 14px; }
+
+    /* Fruit Cards Grid */
+    .stock-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 16px;
+    }
+
+    .fruit-card {
+      background: #0e111b;
+      border: 1px solid #20253c;
+      border-radius: 16px;
+      padding: 18px 14px;
+      text-align: center;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+      position: relative;
+    }
+
+    .fruit-card:hover {
+      transform: translateY(-3px);
+      border-color: #5b62e0;
+      box-shadow: 0 10px 25px rgba(91, 98, 224, 0.2);
+    }
+
+    .fruit-icon-box {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 12px;
+      border-radius: 14px;
+      background: #151929;
+      border: 1px solid #2a314f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+    }
+
+    .fruit-name { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+
+    .rarity-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 11px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .rarity-common { background: rgba(148, 163, 184, 0.15); border: 1px solid #64748b; color: #cbd5e1; }
+    .rarity-uncommon { background: rgba(59, 130, 246, 0.16); border: 1px solid #3b82f6; color: #93c5fd; }
+    .rarity-rare { background: rgba(168, 85, 247, 0.16); border: 1px solid #a855f7; color: #d8b4fe; }
+    .rarity-legendary { background: rgba(236, 72, 153, 0.16); border: 1px solid #ec4899; color: #f9a8d4; }
+    .rarity-mythical { background: rgba(239, 68, 68, 0.18); border: 1px solid #ef4444; color: #fca5a5; }
+
+    .price-beli { font-size: 15px; font-weight: 700; color: #facc15; margin-bottom: 3px; }
+    .price-robux { font-size: 12px; color: #4ade80; font-weight: 500; }
+
+    @media (max-width: 600px) {
+      .top-bar { padding: 16px 20px; }
+      .stock-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-bar">
+    <a href="dashboard.html" class="logo"><span class="logo-bar"></span><span>Bloxify</span></a>
+    <a href="profile.html" class="profile-pill" title="Open Profile">
+      <div class="avatar-circle" id="avatarLetter">R</div>
+      <span class="username-text" id="displayUsername">Roblox Player</span>
+    </a>
+  </header>
+
+  <nav class="nav-bar">
+    <a href="dashboard.html" class="nav-item">Home</a>
+    <a href="matchmaking.html" class="nav-item">Matchmaking</a>
+    <a href="values.html" class="nav-item">Values</a>
+    <a href="index.html" class="nav-item">Index</a>
+    <a href="stock.html" class="nav-item active">Stock</a>
+    
+  </nav>
+
+  <main class="container">
+    <!-- Normal Dealer -->
+    <section class="dealer-section">
+      <div class="dealer-header">
+        <div class="dealer-title-wrap">
+          <span class="dealer-dot"></span>
+          <h2 class="dealer-title">Normal Dealer Stock</h2>
+        </div>
+        <div class="timer-badge">Next reset in <span id="normalTimer">03:59:59</span></div>
+      <button type="button" id="adminStockBtn" onclick="openStockModal()" style="display:none; background:#5b62e0; border:none; color:#fff; padding:8px 15px; border-radius:10px; font-size:13px; font-weight:600; cursor:pointer;">Update Stock</button>
+      </div>
+      <div class="stock-grid" id="normalGrid"></div>
+    </section>
+
+    <!-- Mirage Dealer -->
+    <section class="dealer-section">
+      <div class="dealer-header">
+        <div class="dealer-title-wrap">
+          <span class="dealer-dot mirage"></span>
+          <h2 class="dealer-title">Mirage Dealer Stock</h2>
+        </div>
+        <div class="timer-badge">Next reset in <span id="mirageTimer">01:59:59</span></div>
+      </div>
+      <div class="stock-grid" id="mirageGrid"></div>
+    </section>
+  </main>
+ <!-- Admin Stock Update Modal -->
+  <div id="stockModal" style="display:none; position:fixed; inset:0; background:rgba(3,3,6,0.85); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:20px; z-index:99;">
+    <div style="background:#0e101a; border:1px solid #22263d; border-radius:18px; padding:24px; width:100%; max-width:440px; max-height:85vh; overflow-y:auto;">
+      <h2 style="font-size:19px; margin-bottom:6px;">Update Live Stock</h2>
+      <p style="font-size:13px; color:#94a3b8; margin-bottom:14px;">Select fruits currently in stock:</p>
+
+      <div style="font-size:12px; color:#4ade80; font-weight:700; margin-bottom:6px; text-transform:uppercase;">Normal Dealer</div>
+      <div id="normalCheckboxes" style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:16px;"></div>
+
+      <div style="font-size:12px; color:#c084fc; font-weight:700; margin-bottom:6px; text-transform:uppercase;">Mirage Dealer</div>
+      <div id="mirageCheckboxes" style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:18px;"></div>
+
+      <div style="display:flex; gap:10px;">
+        <button type="button" onclick="closeStockModal()" style="flex:1; background:transparent; border:1px solid #262b45; color:#94a3b8; padding:11px; border-radius:10px; cursor:pointer;">Cancel</button>
+        <button type="button" onclick="saveManualStock()" style="flex:1; background:#5b62e0; border:none; color:#fff; padding:11px; border-radius:10px; font-weight:600; cursor:pointer;">Save Stock</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+    const urlUser = new URLSearchParams(window.location.search).get("user");
+    if (urlUser) localStorage.setItem("bloxify_username", urlUser);
+    const savedName = localStorage.getItem("bloxify_username") || "Guest";
+
+    document.getElementById("displayUsername").textContent = savedName;
+    document.getElementById("avatarLetter").textContent = savedName.charAt(0).toUpperCase();
+
+    const admins = ["maximgut3h", "raphael_roblox8228"];
+    if (admins.includes(savedName.toLowerCase())) {
+      const btn = document.getElementById("adminStockBtn");
+      if (btn) btn.style.display = "inline-block";
+    }
+
+    const allFruits = [
+      { name: "Rocket", rarity: "Common", beli: "$5,000", robux: "50 Robux", icon: "🚀" },
+      { name: "Spin", rarity: "Common", beli: "$7,500", robux: "75 Robux", icon: "🌀" },
+      { name: "Blade", rarity: "Common", beli: "$30,000", robux: "100 Robux", icon: "⚔️" },
+      { name: "Spring", rarity: "Common", beli: "$60,000", robux: "180 Robux", icon: "🌀" },
+      { name: "Bomb", rarity: "Common", beli: "$80,000", robux: "220 Robux", icon: "💣" },
+      { name: "Smoke", rarity: "Common", beli: "$100,000", robux: "250 Robux", icon: "💨" },
+      { name: "Spike", rarity: "Common", beli: "$180,000", robux: "380 Robux", icon: "🌵" },
+      { name: "Flame", rarity: "Uncommon", beli: "$250,000", robux: "550 Robux", icon: "🔥" },
+      { name: "Ice", rarity: "Uncommon", beli: "$350,000", robux: "750 Robux", icon: "❄️" },
+      { name: "Sand", rarity: "Uncommon", beli: "$420,000", robux: "850 Robux", icon: "⏳" },
+      { name: "Dark", rarity: "Uncommon", beli: "$500,000", robux: "950 Robux", icon: "🌑" },
+      { name: "Diamond", rarity: "Uncommon", beli: "$600,000", robux: "1,000 Robux", icon: "💎" },
+      { name: "Light", rarity: "Rare", beli: "$650,000", robux: "1,100 Robux", icon: "✨" },
+      { name: "Rubber", rarity: "Rare", beli: "$750,000", robux: "1,200 Robux", icon: "🎈" },
+      { name: "Ghost", rarity: "Rare", beli: "$940,000", robux: "1,275 Robux", icon: "👻" },
+      { name: "Magma", rarity: "Rare", beli: "$960,000", robux: "1,300 Robux", icon: "🌋" },
+      { name: "Quake", rarity: "Legendary", beli: "$1,000,000", robux: "1,500 Robux", icon: "🌊" },
+      { name: "Buddha", rarity: "Legendary", beli: "$1,200,000", robux: "1,650 Robux", icon: "🟡" },
+      { name: "Love", rarity: "Legendary", beli: "$1,300,000", robux: "1,700 Robux", icon: "💗" },
+      { name: "Spider", rarity: "Legendary", beli: "$1,500,000", robux: "1,800 Robux", icon: "🕸️" },
+      { name: "Sound", rarity: "Legendary", beli: "$1,700,000", robux: "1,900 Robux", icon: "🎵" },
+      { name: "Phoenix", rarity: "Legendary", beli: "$1,800,000", robux: "2,000 Robux", icon: "🦅" },
+      { name: "Portal", rarity: "Legendary", beli: "$1,900,000", robux: "2,000 Robux", icon: "🌀" },
+      { name: "Rumble", rarity: "Legendary", beli: "$2,100,000", robux: "2,100 Robux", icon: "⚡" },
+      { name: "Pain", rarity: "Legendary", beli: "$2,300,000", robux: "2,200 Robux", icon: "🐾" },
+      { name: "Blizzard", rarity: "Legendary", beli: "$2,400,000", robux: "2,250 Robux", icon: "🌨️" },
+      { name: "Gravity", rarity: "Mythical", beli: "$2,500,000", robux: "2,300 Robux", icon: "🪐" },
+      { name: "Mammoth", rarity: "Mythical", beli: "$2,700,000", robux: "2,350 Robux", icon: "🦣" },
+      { name: "T-Rex", rarity: "Mythical", beli: "$2,700,000", robux: "2,350 Robux", icon: "🦖" },
+      { name: "Dough", rarity: "Mythical", beli: "$2,800,000", robux: "2,400 Robux", icon: "🍩" },
+      { name: "Shadow", rarity: "Mythical", beli: "$2,900,000", robux: "2,425 Robux", icon: "🦇" },
+      { name: "Venom", rarity: "Mythical", beli: "$3,000,000", robux: "2,450 Robux", icon: "🐍" },
+      { name: "Control", rarity: "Mythical", beli: "$3,200,000", robux: "2,500 Robux", icon: "🔵" },
+      { name: "Gas", rarity: "Mythical", beli: "$3,200,000", robux: "2,500 Robux", icon: "☁️" },
+      { name: "Spirit", rarity: "Mythical", beli: "$3,400,000", robux: "2,550 Robux", icon: "🔮" },
+      { name: "Tiger", rarity: "Mythical", beli: "$5,000,000", robux: "3,000 Robux", icon: "🐯" },
+      { name: "Yeti", rarity: "Mythical", beli: "$5,000,000", robux: "3,000 Robux", icon: "❄️" },
+      { name: "Kitsune", rarity: "Mythical", beli: "$8,000,000", robux: "4,000 Robux", icon: "🦊" },
+      { name: "Dragon", rarity: "Mythical", beli: "$15,000,000", robux: "5,000 Robux", icon: "🐉" }
+    ];
+
+    let activeNormal = JSON.parse(localStorage.getItem("bloxify_normal_stock") || '["Rocket","Spin","Blade","Flame"]');
+    let activeMirage = JSON.parse(localStorage.getItem("bloxify_mirage_stock") || '["Smoke","Ice","Light","Portal"]');
+
+    function renderGrid(names, containerId) {
+      const grid = document.getElementById(containerId);
+      grid.innerHTML = "";
+      names.forEach(name => {
+        const item = allFruits.find(f => f.name.toLowerCase() === name.toLowerCase()) || { name, rarity: "Common", beli: "In Stock", robux: "-", icon: "🍏" };
+        const rarityClass = "rarity-" + item.rarity.toLowerCase();
+        const card = document.createElement("div");
+        card.className = "fruit-card";
+        card.innerHTML = `<div class="fruit-icon-box">${item.icon}</div><div class="fruit-name">${item.name}</div><span class="rarity-pill ${rarityClass}">${item.rarity}</span><div class="price-beli">${item.beli}</div><div class="price-robux">${item.robux}</div>`;
+        grid.appendChild(card);
+      });
+    }
+
+    function openStockModal() {
+      const nBox = document.getElementById("normalCheckboxes");
+      const mBox = document.getElementById("mirageCheckboxes");
+      nBox.innerHTML = "";
+      mBox.innerHTML = "";
+      allFruits.forEach(f => {
+        nBox.innerHTML += `<label style="font-size:13px; color:#e2e8f0; display:flex; align-items:center; gap:6px;"><input type="checkbox" value="${f.name}" ${activeNormal.includes(f.name) ? "checked" : ""}> ${f.name}</label>`;
+        mBox.innerHTML += `<label style="font-size:13px; color:#e2e8f0; display:flex; align-items:center; gap:6px;"><input type="checkbox" value="${f.name}" ${activeMirage.includes(f.name) ? "checked" : ""}> ${f.name}</label>`;
+      });
+      document.getElementById("stockModal").style.display = "flex";
+    }
+
+    function closeStockModal() {
+      document.getElementById("stockModal").style.display = "none";
+    }
+
+    function saveManualStock() {
+      activeNormal = Array.from(document.querySelectorAll("#normalCheckboxes input:checked")).map(el => el.value);
+      activeMirage = Array.from(document.querySelectorAll("#mirageCheckboxes input:checked")).map(el => el.value);
+      localStorage.setItem("bloxify_normal_stock", JSON.stringify(activeNormal));
+      localStorage.setItem("bloxify_mirage_stock", JSON.stringify(activeMirage));
+      renderGrid(activeNormal, "normalGrid");
+      renderGrid(activeMirage, "mirageGrid");
+      closeStockModal();
+    }
+
+    function updateTimers() {
+      const now = new Date();
+      const ms4h = 4 * 60 * 60 * 1000;
+      const ms2h = 2 * 60 * 60 * 1000;
+      document.getElementById("normalTimer").textContent = formatTime(ms4h - (now.getTime() % ms4h));
+      document.getElementById("mirageTimer").textContent = formatTime(ms2h - (now.getTime() % ms2h));
+    }
+
+    function formatTime(ms) {
+      const totalSec = Math.floor(ms / 1000);
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+      const s = String(totalSec % 60).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
+    renderGrid(activeNormal, "normalGrid");
+    renderGrid(activeMirage, "mirageGrid");
+    updateTimers();
+    setInterval(updateTimers, 1000);
+  </script>
+<div id="servicesModal" style="display:none; position:fixed; inset:0; background:rgba(3,3,6,0.85); backdrop-filter:blur(8px); align-items:center; justify-content:center; padding:20px; z-index:999;">
+    <div style="background:#0e101a; border:1px solid #262b45; border-radius:20px; padding:28px 24px; width:100%; max-width:390px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,0.8);">
+      <h2 style="font-size:20px; font-weight:600; color:#fff; margin-bottom:8px;">Are you sure you want to switch to Services?</h2>
+      <p style="font-size:12px; color:#94a3b8; margin-bottom:22px;">Powered by glideyyy’s Services</p>
+      <div style="display:flex; gap:10px;">
+        <button type="button" onclick="document.getElementById('servicesModal').style.display='none'" style="flex:1; background:transparent; border:1px solid #262b45; color:#94a3b8; padding:11px; border-radius:11px; font-size:14px; cursor:pointer;">Cancel</button>
+        <a href="https://julene-subestuarine-clementina.ngrok-free.dev/" target="_blank" onclick="document.getElementById('servicesModal').style.display='none'" style="flex:1; background:#5b62e0; color:#fff; padding:11px; border-radius:11px; font-size:14px; font-weight:600; text-decoration:none; display:flex; align-items:center; justify-content:center;">Continue</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+  if (window.location.pathname === "/" && !localStorage.getItem("bloxify_username")) {
+    window.location.replace("login.html");
+  }
+</script>  
+<meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bloxify — Index</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background-color: #030306; background-image: radial-gradient(circle at 50% 20%, rgba(92, 98, 224, 0.16) 0%, #030306 72%); color: #fff; min-height: 100vh; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; padding: 20px 36px; }
+    .logo { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 700; text-decoration: none; color: #fff; }
+    .logo-bar { width: 4px; height: 24px; background-color: #5b62e0; border-radius: 999px; }
+    .profile-pill { display: flex; align-items: center; gap: 12px; background: #0c0e17; border: 1px solid #22263d; border-radius: 999px; padding: 6px 18px 6px 8px; text-decoration: none; color: #fff; transition: 0.2s; }
+    .profile-pill:hover { border-color: #5b62e0; box-shadow: 0 0 20px rgba(91, 98, 224, 0.25); }
+    .avatar-circle { width: 32px; height: 32px; border-radius: 50%; background-color: #5b62e0; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
+    .username-text { font-size: 14px; font-weight: 500; color: #e2e8f0; }
+    .nav-bar { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 14px; padding: 10px 20px 24px; }
+    .nav-item { text-decoration: none; color: #cbd5e1; font-size: 15px; font-weight: 500; padding: 10px 22px; border-radius: 10px; transition: 0.2s; }
+    .nav-item:hover { background-color: rgba(91, 98, 224, 0.22); color: #a5b4fc; }
+    .nav-item.active { background-color: #5b62e0; color: #fff; font-weight: 600; box-shadow: 0 6px 20px rgba(91, 98, 224, 0.35); }
+    .container { max-width: 1120px; margin: 0 auto; padding: 6px 20px 60px; }
+    .controls-box { background: #090b12; border: 1px solid #1e2238; border-radius: 20px; padding: 22px; margin-bottom: 24px; box-shadow: 0 15px 40px rgba(0,0,0,0.6); }
+    .search-row { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    .search-input { flex: 1; min-width: 240px; background: #0e111b; border: 1px solid #262b45; border-radius: 12px; padding: 13px 16px; color: #fff; font-size: 15px; outline: none; }
+    .search-input:focus { border-color: #5b62e0; box-shadow: 0 0 0 3px rgba(91, 98, 224, 0.18); }
+    .result-count { display: flex; align-items: center; background: #0e111b; border: 1px solid #1e2338; border-radius: 12px; padding: 0 16px; font-size: 13px; color: #94a3b8; font-weight: 500; }
+    .filter-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab-btn { background: #0e111b; border: 1px solid #22263d; color: #cbd5e1; padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 500; cursor: pointer; transition: 0.2s; }
+    .tab-btn:hover { border-color: #5b62e0; color: #a5b4fc; }
+    .tab-btn.active { background: #5b62e0; border-color: #5b62e0; color: #fff; font-weight: 600; }
+    .index-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 16px; }
+    .item-card { background: #0a0c14; border: 1px solid #1e2338; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; transition: 0.2s; cursor: pointer; }
+    .item-card:hover { transform: translateY(-3px); border-color: #5b62e0; box-shadow: 0 12px 28px rgba(91, 98, 224, 0.2); }
+    .card-top { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+    .item-artwork { width: 56px; height: 56px; border-radius: 14px; background: #121626; border: 1px solid #28304d; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .item-name { font-size: 15px; font-weight: 600; color: #fff; margin-bottom: 3px; }
+    .item-cat { font-size: 12px; color: #94a3b8; }
+    .rarity-badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 999px; text-transform: uppercase; margin-bottom: 10px; width: fit-content; }
+    .r-common { background: rgba(148,163,184,0.14); border: 1px solid #64748b; color: #cbd5e1; }
+    .r-uncommon { background: rgba(59,130,246,0.16); border: 1px solid #3b82f6; color: #93c5fd; }
+    .r-rare { background: rgba(168,85,247,0.16); border: 1px solid #a855f7; color: #d8b4fe; }
+    .r-legendary { background: rgba(236,72,153,0.16); border: 1px solid #ec4899; color: #f9a8d4; }
+    .r-mythical { background: rgba(239,68,68,0.18); border: 1px solid #ef4444; color: #fca5a5; }
+    .buff-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: auto; padding-top: 8px; }
+    .buff-tag { background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.35); color: #86efac; font-size: 11px; padding: 3px 7px; border-radius: 7px; }
+    .obtain-text { font-size: 12px; color: #94a3b8; margin-top: auto; padding-top: 8px; line-height: 1.4; }
+  </style>
+</head>
+<body>
+
+  <header class="top-bar">
+    <a href="dashboard.html" class="logo"><span class="logo-bar"></span><span>Bloxify</span></a>
+    <a href="profile.html" class="profile-pill" title="Open Profile">
+      <div class="avatar-circle" id="avatarLetter">G</div>
+      <span class="username-text" id="displayUsername">Guest</span>
+    </a>
+  </header>
+
+  <nav class="nav-bar">
+    <a href="dashboard.html" class="nav-item">Home</a>
+    <a href="matchmaking.html" class="nav-item">Matchmaking</a>
+    <a href="values.html" class="nav-item">Values</a>
+    <a href="index.html" class="nav-item active">Index</a>
+    <a href="stock.html" class="nav-item">Stock</a>
+  </nav>
+
+  <main class="container">
+    <div class="controls-box">
+      <div class="search-row">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search items, fruits, swords, dungeon rings, buffs..." />
+        <div class="result-count" id="resultCount">0 items</div>
+      </div>
+
+      <div class="filter-tabs" id="filterTabs">
+        <button type="button" class="tab-btn active" data-cat="All">All</button>
+        <button type="button" class="tab-btn" data-cat="Fruits">Fruits</button>
+        <button type="button" class="tab-btn" data-cat="Skins">Skins</button>
+        <button type="button" class="tab-btn" data-cat="Aura / Haki Colors">Aura / Haki Colors</button>
+        <button type="button" class="tab-btn" data-cat="Sword">Sword</button>
+        <button type="button" class="tab-btn" data-cat="Guns">Guns</button>
+        <button type="button" class="tab-btn" data-cat="Accessories">Accessories</button>
+        <button type="button" class="tab-btn" data-cat="Trinkets">Trinkets</button>
+        <button type="button" class="tab-btn" data-cat="Titles">Titles</button>
+      </div>
+    </div>
+
+    <div class="index-grid" id="indexGrid"></div>
+  </main>
+
+  <div id="detailModal" style="display:none; position:fixed; inset:0; background:rgba(3,3,6,0.85); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:20px; z-index:99;">
+    <div style="background:#0e101a; border:1px solid #262b45; border-radius:20px; padding:26px; width:100%; max-width:420px; box-shadow:0 20px 50px rgba(0,0,0,0.8);">
+      <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;">
+        <div id="mArt" class="item-artwork"></div>
+        <div>
+          <h2 id="mName" style="font-size:21px; margin-bottom:4px;">Item Name</h2>
+          <span id="mCat" style="font-size:13px; color:#a5b4fc;">Category</span>
+        </div>
+      </div>
+      <div id="mRarity" style="margin-bottom:14px;"></div>
+      <div style="font-size:12px; color:#94a3b8; text-transform:uppercase; margin-bottom:4px;">How to obtain</div>
+      <p id="mObtain" style="font-size:14px; color:#e2e8f0; margin-bottom:14px; line-height:1.4;"></p>
+      <div id="mBuffWrap" style="margin-bottom:18px;">
+        <div style="font-size:12px; color:#94a3b8; text-transform:uppercase; margin-bottom:6px;">Stats & Buffs</div>
+        <div id="mBuffs" class="buff-list"></div>
+      </div>
+      <button type="button" onclick="document.getElementById('detailModal').style.display='none'" style="width:100%; background:#5b62e0; border:none; color:#fff; padding:12px; border-radius:10px; font-weight:600; cursor:pointer;">Close</button>
+    </div>
+  </div>
+
+  <script>
+    const urlUser = new URLSearchParams(window.location.search).get("user");
+    if (urlUser) localStorage.setItem("bloxify_username", urlUser);
+    const savedName = localStorage.getItem("bloxify_username") || "Guest";
+    document.getElementById("displayUsername").textContent = savedName;
+    document.getElementById("avatarLetter").textContent = savedName.charAt(0).toUpperCase();
+
+    function getArtwork(cat, color, iconText = "") {
+      if (iconText) {
+        return `<div style="width:100%;height:100%;border-radius:13px;background:radial-gradient(circle at 30% 30%, ${color}44, #0d101d 80%);border:1px solid ${color}66;display:flex;align-items:center;justify-content:center;font-size:28px;">${iconText}</div>`;
+      }
+      const icons = {
+        Fruits: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2"><path d="M12 3c2 0 4 1.5 4 3.5S14 10 12 10s-4-1.5-4-3.5S10 3 12 3z"/><rect x="5" y="9" width="14" height="12" rx="4"/></svg>`,
+        Skins: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2"><path d="M12 2l3 6 6 .9-4.5 4.3 1.1 6.1L12 16.4l-5.6 2.9 1.1-6.1L3 8.9 9 8z"/></svg>`,
+        "Aura / Haki Colors": `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>`,
+        Sword: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/></svg>`,
+        Guns: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2"><path d="M3 7h15l3 3v3h-6l-2 6H9l1.5-6H3V7z"/></svg>`,
+        Accessories: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2"><path d="M12 3L4 8v6c0 5 8 7 8 7s8-2 8-7V8l-8-5z"/></svg>`,
+        Trinkets: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2"><circle cx="12" cy="14" r="6"/><polygon points="12 3 15 7 12 9 9 7 12 3"/></svg>`,
+        Titles: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2"><path d="M4 17l2-10 6 5 6-5 2 10H4z"/><line x1="4" y1="20" x2="20" y2="20"/></svg>`
+      };
+      return icons[cat] || icons.Fruits;
+    }
+    const indexItems = [
+// === ALL 43 FRUITS ===
+      { name: "Rocket", cat: "Fruits", rarity: "Common", color: "#94a3b8", obtain: "Dealer ($5,000 / 50 Robux)", buffs: [] },
+      { name: "Spin", cat: "Fruits", rarity: "Common", color: "#94a3b8", obtain: "Dealer ($7,500 / 75 Robux)", buffs: [] },
+      { name: "Blade", cat: "Fruits", rarity: "Common", color: "#94a3b8", obtain: "Dealer ($30,000 / 100 Robux) · Sword Immunity", buffs: [] },
+      { name: "Spring", cat: "Fruits", rarity: "Common", color: "#94a3b8", obtain: "Dealer ($60,000 / 180 Robux)", buffs: [] },
+      { name: "Bomb", cat: "Fruits", rarity: "Common", color: "#94a3b8", obtain: "Dealer ($80,000 / 220 Robux)", buffs: [] },
+      { name: "Smoke", cat: "Fruits", rarity: "Common", color: "#94a3b8", obtain: "Dealer ($100,000 / 250 Robux)", buffs: [] },
+      { name: "Spike", cat: "Fruits", rarity: "Common", color: "#94a3b8", obtain: "Dealer ($180,000 / 380 Robux)", buffs: [] },
+      { name: "Flame", cat: "Fruits", rarity: "Uncommon", color: "#f97316", obtain: "Dealer ($250,000 / 550 Robux) · Awakenable", buffs: [] },
+      { name: "Eagle", cat: "Fruits", rarity: "Uncommon", color: "#3b82f6", obtain: "Dealer ($300,000 / 650 Robux)", buffs: [] },
+      { name: "Ice", cat: "Fruits", rarity: "Uncommon", color: "#38bdf8", obtain: "Dealer ($350,000 / 750 Robux) · Awakenable", buffs: [] },
+      { name: "Sand", cat: "Fruits", rarity: "Uncommon", color: "#eab308", obtain: "Dealer ($420,000 / 850 Robux) · Awakenable", buffs: [] },
+      { name: "Dark", cat: "Fruits", rarity: "Uncommon", color: "#6366f1", obtain: "Dealer ($500,000 / 950 Robux) · Awakenable", buffs: [] },
+      { name: "Diamond", cat: "Fruits", rarity: "Uncommon", color: "#60a5fa", obtain: "Dealer ($600,000 / 1,000 Robux)", buffs: [] },
+      { name: "Light", cat: "Fruits", rarity: "Rare", color: "#facc15", obtain: "Dealer ($650,000 / 1,100 Robux) · Awakenable", buffs: [] },
+      { name: "Rubber", cat: "Fruits", rarity: "Rare", color: "#f472b6", obtain: "Dealer ($750,000 / 1,200 Robux) · Gun Immunity", buffs: [] },
+      { name: "Creation", cat: "Fruits", rarity: "Rare", color: "#22c55e", obtain: "Dealer ($800,000 / 1,250 Robux)", buffs: [] },
+      { name: "Ghost", cat: "Fruits", rarity: "Rare", color: "#a855f7", obtain: "Dealer ($940,000 / 1,275 Robux) · Revive Passive", buffs: [] },
+      { name: "Magma", cat: "Fruits", rarity: "Rare", color: "#ef4444", obtain: "Dealer ($960,000 / 1,300 Robux) · Awakenable", buffs: [] },
+      { name: "Magnet", cat: "Fruits", rarity: "Rare", color: "#818cf8", obtain: "Dealer ($980,000 / 1,350 Robux)", buffs: [] },
+      { name: "Quake", cat: "Fruits", rarity: "Legendary", color: "#ec4899", obtain: "Dealer ($1,000,000 / 1,500 Robux) · Awakenable", buffs: [] },
+      { name: "Buddha", cat: "Fruits", rarity: "Legendary", color: "#facc15", obtain: "Dealer ($1,200,000 / 1,650 Robux) · Awakenable", buffs: [] },
+      { name: "Love", cat: "Fruits", rarity: "Legendary", color: "#f472b6", obtain: "Dealer ($1,300,000 / 1,700 Robux)", buffs: [] },
+      { name: "Spider", cat: "Fruits", rarity: "Legendary", color: "#c084fc", obtain: "Dealer ($1,500,000 / 1,800 Robux) · Awakenable", buffs: [] },
+      { name: "Sound", cat: "Fruits", rarity: "Legendary", color: "#a855f7", obtain: "Dealer ($1,700,000 / 1,900 Robux)", buffs: [] },
+      { name: "Phoenix", cat: "Fruits", rarity: "Legendary", color: "#38bdf8", obtain: "Dealer ($1,800,000 / 2,000 Robux) · Awakenable", buffs: [] },
+      { name: "Portal", cat: "Fruits", rarity: "Legendary", color: "#6366f1", obtain: "Dealer ($1,900,000 / 2,000 Robux)", buffs: [] },
+      { name: "Rumble", cat: "Fruits", rarity: "Legendary", color: "#60a5fa", obtain: "Dealer ($2,100,000 / 2,100 Robux) · Awakenable", buffs: [] },
+      { name: "Pain", cat: "Fruits", rarity: "Legendary", color: "#fb7185", obtain: "Dealer ($2,300,000 / 2,200 Robux)", buffs: [] },
+      { name: "Blizzard", cat: "Fruits", rarity: "Legendary", color: "#93c5fd", obtain: "Dealer ($2,400,000 / 2,250 Robux)", buffs: [] },
+      { name: "Gravity", cat: "Fruits", rarity: "Mythical", color: "#a855f7", obtain: "Dealer ($2,500,000 / 2,300 Robux)", buffs: [] },
+      { name: "Mammoth", cat: "Fruits", rarity: "Mythical", color: "#f97316", obtain: "Dealer ($2,700,000 / 2,350 Robux)", buffs: [] },
+      { name: "T-Rex", cat: "Fruits", rarity: "Mythical", color: "#22c55e", obtain: "Dealer ($2,700,000 / 2,350 Robux)", buffs: [] },
+      { name: "Dough", cat: "Fruits", rarity: "Mythical", color: "#f472b6", obtain: "Dealer ($2,800,000 / 2,400 Robux) · Awakenable", buffs: [] },
+      { name: "Shadow", cat: "Fruits", rarity: "Mythical", color: "#818cf8", obtain: "Dealer ($2,900,000 / 2,425 Robux)", buffs: [] },
+      { name: "Venom", cat: "Fruits", rarity: "Mythical", color: "#a855f7", obtain: "Dealer ($3,000,000 / 2,450 Robux)", buffs: [] },
+      { name: "Control", cat: "Fruits", rarity: "Mythical", color: "#38bdf8", obtain: "Dealer ($3,200,000 / 2,500 Robux)", buffs: [] },
+      { name: "Gas", cat: "Fruits", rarity: "Mythical", color: "#4ade80", obtain: "Dealer ($3,200,000 / 2,500 Robux)", buffs: [] },
+      { name: "Spirit", cat: "Fruits", rarity: "Mythical", color: "#ec4899", obtain: "Dealer ($3,400,000 / 2,550 Robux)", buffs: [] },
+      { name: "Tiger", cat: "Fruits", rarity: "Mythical", color: "#f97316", obtain: "Dealer ($5,000,000 / 3,000 Robux)", buffs: [] },
+      { name: "Yeti", cat: "Fruits", rarity: "Mythical", color: "#93c5fd", obtain: "Dealer ($5,000,000 / 3,000 Robux)", buffs: [] },
+      { name: "Kitsune", cat: "Fruits", rarity: "Mythical", color: "#38bdf8", obtain: "Dealer ($8,000,000 / 4,000 Robux) / Kitsune Shrine", buffs: [] },
+      { name: "Dragon (East)", cat: "Fruits", rarity: "Mythical", color: "#ef4444", obtain: "Dealer ($15,000,000 / 5,000 Robux) / Prehistoric Island", buffs: [] },
+      { name: "Dragon (West)", cat: "Fruits", rarity: "Mythical", color: "#f97316", obtain: "Dealer ($15,000,000 / 5,000 Robux) / Prehistoric Island", buffs: [] },
+// === ALL 21 AURA / HAKI COLORS ===
+      // 15 Special / Barista / Quest Aura Colors
+      { name: "Pure Red", cat: "Aura / Haki Colors", rarity: "Legendary", color: "#ef4444", icon: "🔴", obtain: "Barista Cousin (1,500 Fragments)", buffs: [] },
+      { name: "Snow White", cat: "Aura / Haki Colors", rarity: "Legendary", color: "#f8fafc", icon: "⚪", obtain: "Barista Cousin (1,500 Fragments)", buffs: [] },
+      { name: "Winter Sky", cat: "Aura / Haki Colors", rarity: "Legendary", color: "#f472b6", icon: "🌸", obtain: "Barista Cousin (1,500 Fragments)", buffs: [] },
+      { name: "Rainbow Saviour", cat: "Aura / Haki Colors", rarity: "Mythical", color: "#facc15", icon: "🌈", obtain: "Horned Man Quest (Defeat Sea 3 Bosses)", buffs: [] },
+      { name: "Absolute Zero", cat: "Aura / Haki Colors", rarity: "Rare", color: "#38bdf8", icon: "❄️", obtain: "Barista Cousin (750 Fragments)", buffs: [] },
+      { name: "Emerald", cat: "Aura / Haki Colors", rarity: "Rare", color: "#22c55e", icon: "💚", obtain: "Barista Cousin (750 Fragments)", buffs: [] },
+      { name: "Plump Purple", cat: "Aura / Haki Colors", rarity: "Rare", color: "#a855f7", icon: "🟣", obtain: "Barista Cousin (750 Fragments)", buffs: [] },
+      { name: "Fiery Rose", cat: "Aura / Haki Colors", rarity: "Rare", color: "#fb7185", icon: "🌹", obtain: "Barista Cousin (750 Fragments)", buffs: [] },
+      { name: "Heat Wave", cat: "Aura / Haki Colors", rarity: "Uncommon", color: "#f97316", icon: "🟠", obtain: "Barista Cousin (350 Fragments)", buffs: [] },
+      { name: "Yellow Sunshine", cat: "Aura / Haki Colors", rarity: "Uncommon", color: "#fde047", icon: "☀️", obtain: "Barista Cousin (350 Fragments)", buffs: [] },
+      { name: "Light Pink", cat: "Aura / Haki Colors", rarity: "Common", color: "#f9a8d4", icon: "🩷", obtain: "Barista Cousin (150 Fragments)", buffs: [] },
+      { name: "Orange Soda", cat: "Aura / Haki Colors", rarity: "Common", color: "#fb923c", icon: "🍊", obtain: "Barista Cousin (150 Fragments)", buffs: [] },
+      { name: "Bright Yellow", cat: "Aura / Haki Colors", rarity: "Common", color: "#fef08a", icon: "🟡", obtain: "Barista Cousin (150 Fragments)", buffs: [] },
+      { name: "Slimy Green", cat: "Aura / Haki Colors", rarity: "Common", color: "#4ade80", icon: "🟢", obtain: "Barista Cousin (150 Fragments)", buffs: [] },
+      { name: "Blue Jeans", cat: "Aura / Haki Colors", rarity: "Common", color: "#60a5fa", icon: "🔵", obtain: "Barista Cousin (150 Fragments)", buffs: [] },
+
+      // 6 Basic / Mastery Aura Colors
+      { name: "Stage 0 (Pitch Black)", cat: "Aura / Haki Colors", rarity: "Common", color: "#475569", icon: "⚫", obtain: "Default Aura Color (Free)", buffs: [] },
+      { name: "Bright Red", cat: "Aura / Haki Colors", rarity: "Common", color: "#dc2626", icon: "🟥", obtain: "Mastery Aura Color Specialist (Free)", buffs: [] },
+      { name: "Pink", cat: "Aura / Haki Colors", rarity: "Common", color: "#ec4899", icon: "🟪", obtain: "Mastery Aura Color Specialist (Free)", buffs: [] },
+      { name: "Soft Green", cat: "Aura / Haki Colors", rarity: "Common", color: "#86efac", icon: "🟩", obtain: "Mastery Aura Color Specialist (Free)", buffs: [] },
+      { name: "Red", cat: "Aura / Haki Colors", rarity: "Common", color: "#b91c1c", icon: "🔻", obtain: "Mastery Aura Color Specialist (Free)", buffs: [] },
+      { name: "Mint", cat: "Aura / Haki Colors", rarity: "Common", color: "#5eead4", icon: "🌿", obtain: "Mastery Aura Color Specialist (Free)", buffs: [] },
+// === ALL 59 SKINS (BLOCK 1: DRAGON, KITSUNE, PAIN, LIGHTNING) ===
+      { name: "Ember (Dragon)", cat: "Skins", rarity: "Mythical", color: "#f97316", icon: "🐉", obtain: "Dragon Fruit Skin", buffs: [] },
+      { name: "Frostbite (Dragon)", cat: "Skins", rarity: "Mythical", color: "#38bdf8", icon: "🐉", obtain: "Dragon Fruit Skin", buffs: [] },
+      { name: "Emerald (Dragon)", cat: "Skins", rarity: "Mythical", color: "#22c55e", icon: "🐉", obtain: "Dragon Fruit Skin", buffs: [] },
+      { name: "Black (Dragon)", cat: "Skins", rarity: "Mythical", color: "#64748b", icon: "🐉", obtain: "Dragon Fruit Skin", buffs: [] },
+      { name: "Purple (Dragon)", cat: "Skins", rarity: "Mythical", color: "#a855f7", icon: "🐉", obtain: "Dragon Fruit Skin", buffs: [] },
+      { name: "Red (Dragon)", cat: "Skins", rarity: "Mythical", color: "#ef4444", icon: "🐉", obtain: "Dragon Fruit Skin", buffs: [] },
+      { name: "Blue (Dragon)", cat: "Skins", rarity: "Mythical", color: "#3b82f6", icon: "🐉", obtain: "Dragon Fruit Skin", buffs: [] },
+      { name: "Orange (Dragon)", cat: "Skins", rarity: "Mythical", color: "#fb923c", icon: "🐉", obtain: "Dragon Fruit Skin", buffs: [] },
+      { name: "Green (Dragon)", cat: "Skins", rarity: "Mythical", color: "#4ade80", icon: "🐉", obtain: "Dragon Fruit Skin", buffs: [] },
+      { name: "Eclipse (Dragon)", cat: "Skins", rarity: "Mythical", color: "#c084fc", icon: "🌑", obtain: "Dragon Fruit Skin", buffs: [] },
+      { name: "Blood Moon (Dragon)", cat: "Skins", rarity: "Mythical", color: "#dc2626", icon: "🩸", obtain: "Dragon Fruit Skin", buffs: [] },
+      { name: "Phoenix Sky (Dragon)", cat: "Skins", rarity: "Mythical", color: "#facc15", icon: "🔥", obtain: "Dragon Fruit Skin", buffs: [] },
+      { name: "Violet Night (Dragon)", cat: "Skins", rarity: "Mythical", color: "#818cf8", icon: "🌌", obtain: "Dragon Fruit Skin", buffs: [] },
+
+      { name: "Empyrean Crimson (Kitsune)", cat: "Skins", rarity: "Mythical", color: "#ef4444", icon: "🦊", obtain: "Kitsune Fruit Skin", buffs: [] },
+      { name: "Empyrean Galaxy (Kitsune)", cat: "Skins", rarity: "Mythical", color: "#a855f7", icon: "🌌", obtain: "Kitsune Fruit Skin", buffs: [] },
+
+      { name: "Agony (Pain)", cat: "Skins", rarity: "Legendary", color: "#ef4444", icon: "🐾", obtain: "Pain Fruit Skin", buffs: [] },
+      { name: "Sadness (Pain)", cat: "Skins", rarity: "Legendary", color: "#3b82f6", icon: "💧", obtain: "Pain Fruit Skin", buffs: [] },
+      { name: "Torment (Pain)", cat: "Skins", rarity: "Legendary", color: "#a855f7", icon: "⛓️", obtain: "Pain Fruit Skin", buffs: [] },
+      { name: "Frustration (Pain)", cat: "Skins", rarity: "Legendary", color: "#f97316", icon: "💢", obtain: "Pain Fruit Skin", buffs: [] },
+      { name: "Celestial (Pain)", cat: "Skins", rarity: "Legendary", color: "#facc15", icon: "✨", obtain: "Pain Fruit Skin", buffs: [] },
+      { name: "Spirit (Pain)", cat: "Skins", rarity: "Legendary", color: "#38bdf8", icon: "👻", obtain: "Pain Fruit Skin", buffs: [] },
+
+      { name: "Blue (Lightning)", cat: "Skins", rarity: "Legendary", color: "#3b82f6", icon: "⚡", obtain: "Lightning / Rumble Skin", buffs: [] },
+      { name: "Purple (Lightning)", cat: "Skins", rarity: "Legendary", color: "#a855f7", icon: "⚡", obtain: "Lightning / Rumble Skin", buffs: [] },
+      { name: "Yellow (Lightning)", cat: "Skins", rarity: "Legendary", color: "#facc15", icon: "⚡", obtain: "Lightning / Rumble Skin", buffs: [] },
+      { name: "Green (Lightning)", cat: "Skins", rarity: "Legendary", color: "#22c55e", icon: "⚡", obtain: "Lightning / Rumble Skin", buffs: [] },
+      { name: "Red (Lightning)", cat: "Skins", rarity: "Legendary", color: "#ef4444", icon: "⚡", obtain: "Lightning / Rumble Skin", buffs: [] },
+      { name: "White (Lightning)", cat: "Skins", rarity: "Legendary", color: "#f8fafc", icon: "⚡", obtain: "Lightning / Rumble Skin", buffs: [] },
+      // === ALL 59 SKINS (BLOCK 2: PORTAL, DIAMOND, EAGLE, BOMB, GRAVITY, MAGNET, FIEND, GHOST, BLADE) ===
+      { name: "Blue (Portal)", cat: "Skins", rarity: "Legendary", color: "#3b82f6", icon: "🌀", obtain: "Portal Fruit Skin", buffs: [] },
+      { name: "Divine (Portal)", cat: "Skins", rarity: "Legendary", color: "#facc15", icon: "✨", obtain: "Portal Fruit Skin", buffs: [] },
+      { name: "Pink (Portal)", cat: "Skins", rarity: "Legendary", color: "#f472b6", icon: "🌸", obtain: "Portal Fruit Skin", buffs: [] },
+
+      { name: "Diamond", cat: "Skins", rarity: "Uncommon", color: "#60a5fa", icon: "💎", obtain: "Diamond Fruit Skin", buffs: [] },
+      { name: "Emerald (Diamond)", cat: "Skins", rarity: "Uncommon", color: "#22c55e", icon: "💚", obtain: "Diamond Fruit Skin", buffs: [] },
+      { name: "Rose Quartz (Diamond)", cat: "Skins", rarity: "Uncommon", color: "#f472b6", icon: "🩷", obtain: "Diamond Fruit Skin", buffs: [] },
+      { name: "Topaz (Diamond)", cat: "Skins", rarity: "Uncommon", color: "#facc15", icon: "💛", obtain: "Diamond Fruit Skin", buffs: [] },
+      { name: "Ruby (Diamond)", cat: "Skins", rarity: "Uncommon", color: "#ef4444", icon: "❤️", obtain: "Diamond Fruit Skin", buffs: [] },
+
+      { name: "Eagle", cat: "Skins", rarity: "Uncommon", color: "#94a3b8", icon: "🦅", obtain: "Eagle Fruit Skin", buffs: [] },
+      { name: "Glacier (Eagle)", cat: "Skins", rarity: "Uncommon", color: "#38bdf8", icon: "❄️", obtain: "Eagle Fruit Skin", buffs: [] },
+      { name: "Requiem (Eagle)", cat: "Skins", rarity: "Uncommon", color: "#a855f7", icon: "🕊️", obtain: "Eagle Fruit Skin", buffs: [] },
+      { name: "Matrix (Eagle)", cat: "Skins", rarity: "Uncommon", color: "#22c55e", icon: "📟", obtain: "Eagle Fruit Skin", buffs: [] },
+      { name: "Velvet (Eagle)", cat: "Skins", rarity: "Uncommon", color: "#e11d48", icon: "🥀", obtain: "Eagle Fruit Skin", buffs: [] },
+      { name: "Falcon (Eagle)", cat: "Skins", rarity: "Uncommon", color: "#d97706", icon: "🪶", obtain: "Eagle Fruit Skin", buffs: [] },
+      { name: "Golden Moss (Eagle)", cat: "Skins", rarity: "Uncommon", color: "#eab308", icon: "🌿", obtain: "Eagle Fruit Skin", buffs: [] },
+      { name: "Blue Sky (Eagle)", cat: "Skins", rarity: "Uncommon", color: "#60a5fa", icon: "☁️", obtain: "Eagle Fruit Skin", buffs: [] },
+      { name: "Orange Creamsicle (Eagle)", cat: "Skins", rarity: "Uncommon", color: "#fb923c", icon: "🍊", obtain: "Eagle Fruit Skin", buffs: [] },
+      { name: "Parrot (Eagle)", cat: "Skins", rarity: "Legendary", color: "#4ade80", icon: "🦜", obtain: "Eagle Fruit Skin", buffs: [] },
+
+      { name: "Bomb", cat: "Skins", rarity: "Common", color: "#64748b", icon: "💣", obtain: "Bomb Fruit Skin", buffs: [] },
+      { name: "Nuclear (Bomb)", cat: "Skins", rarity: "Common", color: "#84cc16", icon: "☢️", obtain: "Bomb Fruit Skin", buffs: [] },
+      { name: "Thermometer (Bomb)", cat: "Skins", rarity: "Common", color: "#ef4444", icon: "🌡️", obtain: "Bomb Fruit Skin", buffs: [] },
+      { name: "Azura (Bomb)", cat: "Skins", rarity: "Common", color: "#38bdf8", icon: "🔵", obtain: "Bomb Fruit Skin", buffs: [] },
+      { name: "Celebration (Bomb)", cat: "Skins", rarity: "Common", color: "#facc15", icon: "🎉", obtain: "Bomb Fruit Skin", buffs: [] },
+
+      { name: "Starlight (Gravity)", cat: "Skins", rarity: "Mythical", color: "#c084fc", icon: "🪐", obtain: "Gravity Fruit Skin", buffs: [] },
+      { name: "Archsteel (Magnet)", cat: "Skins", rarity: "Mythical", color: "#94a3b8", icon: "🧲", obtain: "Magnet Fruit Skin", buffs: [] },
+      { name: "Red (Fiend)", cat: "Skins", rarity: "Mythical", color: "#ef4444", icon: "👹", obtain: "Fiend Fruit Skin", buffs: [] },
+      { name: "Runic (Fiend)", cat: "Skins", rarity: "Mythical", color: "#a855f7", icon: "🔮", obtain: "Fiend Fruit Skin", buffs: [] },
+      { name: "Scarlet (Ghost)", cat: "Skins", rarity: "Rare", color: "#dc2626", icon: "👻", obtain: "Ghost Fruit Skin", buffs: [] },
+      { name: "Lime (Blade)", cat: "Skins", rarity: "Common", color: "#84cc16", icon: "⚔️", obtain: "Blade Fruit Skin", buffs: [] },
+      // === ALL 42 SWORDS (BLOCK 1: COMMON, UNCOMMON, RARE) ===
+      // Common (3)
+      { name: "Cutlass", cat: "Sword", rarity: "Common", color: "#94a3b8", icon: "🗡️", obtain: "Sword Dealer ($1,000, Starter Island)", buffs: [] },
+      { name: "Katana", cat: "Sword", rarity: "Common", color: "#94a3b8", icon: "⚔️", obtain: "Sword Dealer ($1,000, Starter Island)", buffs: [] },
+      { name: "Dual Katana", cat: "Sword", rarity: "Common", color: "#94a3b8", icon: "⚔️", obtain: "Sword Dealer ($12,000, Pirate Village)", buffs: [] },
+
+      // Uncommon (5)
+      { name: "Iron Mace", cat: "Sword", rarity: "Uncommon", color: "#60a5fa", icon: "🔨", obtain: "Sword Dealer ($25,000, Pirate Village)", buffs: [] },
+      { name: "Shark Saw", cat: "Sword", rarity: "Uncommon", color: "#60a5fa", icon: "🪚", obtain: "Dropped by The Saw (Middle Town, Sea 1)", buffs: [] },
+      { name: "Triple Katana", cat: "Sword", rarity: "Uncommon", color: "#60a5fa", icon: "⚔️", obtain: "Sword Dealer ($60,000, Pirate Village)", buffs: [] },
+      { name: "Twin Hooks", cat: "Sword", rarity: "Uncommon", color: "#60a5fa", icon: "🪝", obtain: "Dropped by Captain Elephant (Floating Turtle)", buffs: [] },
+      { name: "Fishing Trophy", cat: "Sword", rarity: "Uncommon", color: "#60a5fa", icon: "🏆", obtain: "Fishing Event / Angler Reward", buffs: [] },
+
+      // Rare (9)
+      { name: "Pipe", cat: "Sword", rarity: "Rare", color: "#a855f7", icon: "🦯", obtain: "Master Sword Dealer ($100,000, Upper Skylands)", buffs: [] },
+      { name: "Longsword", cat: "Sword", rarity: "Rare", color: "#a855f7", icon: "🗡️", obtain: "Dropped by Diamond (Kingdom of Rose, Sea 2)", buffs: [] },
+      { name: "Wardens Sword", cat: "Sword", rarity: "Rare", color: "#a855f7", icon: "⚔️", obtain: "Dropped by Chief Warden (Prison, Sea 1)", buffs: [] },
+      { name: "Trident", cat: "Sword", rarity: "Rare", color: "#a855f7", icon: "🔱", obtain: "Dropped by Fishman Lord (Underwater City, Sea 1)", buffs: [] },
+      { name: "Dragon Trident", cat: "Sword", rarity: "Rare", color: "#a855f7", icon: "🔱", obtain: "Dropped by Tide Keeper (Forgotten Island, Sea 2)", buffs: [] },
+      { name: "Dual-Headed Blade", cat: "Sword", rarity: "Rare", color: "#a855f7", icon: "⚔️", obtain: "Master Sword Dealer ($400,000, Upper Skylands)", buffs: [] },
+      { name: "Flail", cat: "Sword", rarity: "Rare", color: "#a855f7", icon: "⛓️", obtain: "Special Boss / Event Drop", buffs: [] },
+      { name: "Gravity Blade", cat: "Sword", rarity: "Rare", color: "#a855f7", icon: "🪐", obtain: "Dropped by Fajita (Green Zone, Sea 2)", buffs: [] },
+      { name: "Soul Cane", cat: "Sword", rarity: "Rare", color: "#a855f7", icon: "🪄", obtain: "Living Skeleton ($750,000, Magma Village, Sea 1)", buffs: [] },
+      // === ALL 42 SWORDS (BLOCK 2: LEGENDARY & MYTHICAL) ===
+      // Legendary (19)
+      { name: "Bisento", cat: "Sword", rarity: "Legendary", color: "#ec4899", icon: "🔱", obtain: "Master Sword Dealer ($1,000,000, Upper Skylands)", buffs: [] },
+      { name: "Saber", cat: "Sword", rarity: "Legendary", color: "#ec4899", icon: "⚔️", obtain: "Defeat Saber Expert (Jungle Puzzle, Sea 1)", buffs: [] },
+      { name: "Pole (1st Form)", cat: "Sword", rarity: "Legendary", color: "#ec4899", icon: "⚡", obtain: "Dropped by Thunder God (Upper Skylands, Sea 1)", buffs: [] },
+      { name: "Pole (2nd Form)", cat: "Sword", rarity: "Legendary", color: "#ec4899", icon: "⚡", obtain: "Thunder God NPC (5,000 Fragments, Sea 2)", buffs: [] },
+      { name: "Rengoku", cat: "Sword", rarity: "Legendary", color: "#ec4899", icon: "🔥", obtain: "Hidden Key Chest (Ice Castle, Sea 2)", buffs: [] },
+      { name: "Canvander", cat: "Sword", rarity: "Legendary", color: "#ec4899", icon: "🗡️", obtain: "Dropped by Beautiful Pirate (Hydra Island)", buffs: [] },
+      { name: "Shizu", cat: "Sword", rarity: "Legendary", color: "#ec4899", icon: "⚔️", obtain: "Legendary Sword Dealer ($2,000,000, Sea 2)", buffs: [] },
+      { name: "Saishi", cat: "Sword", rarity: "Legendary", color: "#ec4899", icon: "⚔️", obtain: "Legendary Sword Dealer ($2,000,000, Sea 2)", buffs: [] },
+      { name: "Koko", cat: "Sword", rarity: "Legendary", color: "#ec4899", icon: "⚡", obtain: "Dropped by Order Boss (Hot & Cold Raid, Sea 2)", buffs: [] },
+      { name: "Oroshi", cat: "Sword", rarity: "Legendary", color: "#ec4899", icon: "⚔️", obtain: "Legendary Sword Dealer ($2,000,000, Sea 2)", buffs: [] },
+      { name: "Buddy Sword", cat: "Sword", rarity: "Legendary", color: "#ec4899", icon: "☀️", obtain: "Dropped by Cake Queen (Ice Cream Island)", buffs: [] },
+      { name: "Midnight Blade", cat: "Sword", rarity: "Legendary", color: "#ec4899", icon: "🌙", obtain: "El Admin on Cursed Ship (100 Ectoplasm, Sea 2)", buffs: [] },
+      { name: "Dragonheart", cat: "Sword", rarity: "Legendary", color: "#ec4899", icon: "🐉", obtain: "Crafted at Dragon Dojo (Hydra Island)", buffs: [] },
+      { name: "Fox Lamp", cat: "Sword", rarity: "Legendary", color: "#ec4899", icon: "🦊", obtain: "Kitsune Shrine Reward (Danger Level 6)", buffs: [] },
+      { name: "Spikey Trident", cat: "Sword", rarity: "Legendary", color: "#ec4899", icon: "🔱", obtain: "Dropped by Cake Prince / Dough King (Sea 3)", buffs: [] },
+      { name: "Shark Anchor", cat: "Sword", rarity: "Legendary", color: "#ec4899", icon: "⚓", obtain: "Defeat Terrorshark with Monster Magnet (Sea 3)", buffs: [] },
+      { name: "Yama", cat: "Sword", rarity: "Legendary", color: "#ec4899", icon: "🩸", obtain: "Pull from Hydra Waterfall (30 Elite Pirates)", buffs: [] },
+      { name: "Tushita", cat: "Sword", rarity: "Legendary", color: "#ec4899", icon: "✨", obtain: "Defeat Longma (Floating Turtle Holy Torch Puzzle)", buffs: [] },
+      { name: "Dark Dagger", cat: "Sword", rarity: "Legendary", color: "#ec4899", icon: "🗡️", obtain: "Dropped by rip_indra True Form (Castle on the Sea)", buffs: [] },
+
+      // Mythical (6)
+      { name: "Dark Blade", cat: "Sword", rarity: "Mythical", color: "#ef4444", icon: "⚔️", obtain: "Gamepass (1,200 Robux) or Trading", buffs: [] },
+      { name: "Hallow Scythe", cat: "Sword", rarity: "Mythical", color: "#ef4444", icon: "⚰️", obtain: "Dropped by Soul Reaper (Haunted Castle, Sea 3)", buffs: [] },
+      { name: "Cursed Dual Katana", cat: "Sword", rarity: "Mythical", color: "#ef4444", icon: "⚔️", obtain: "Tushita & Yama Mastery 350 + CDK Puzzle (Sea 3)", buffs: [] },
+      { name: "True Triple Katana", cat: "Sword", rarity: "Mythical", color: "#ef4444", icon: "⚔️", obtain: "Mysterious Man ($2,000,000) with Shizu, Saishi & Oroshi", buffs: [] },
+      { name: "Triple Dark Blade", cat: "Sword", rarity: "Mythical", color: "#ef4444", icon: "👑", obtain: "Admin Exclusive Sword", buffs: [] },
+      { name: "Dog Blade", cat: "Sword", rarity: "Mythical", color: "#ef4444", icon: "🐕", obtain: "Admin / Special Event Sword", buffs: [] },
+      // === ALL 14 GUNS ===
+      // Common (1)
+      { name: "Slingshot", cat: "Guns", rarity: "Common", color: "#94a3b8", icon: "🏹", obtain: "Weapon Dealer ($5,000, Sea 1)", buffs: [] },
+
+      // Uncommon (2)
+      { name: "Flintlock", cat: "Guns", rarity: "Uncommon", color: "#60a5fa", icon: "🔫", obtain: "Weapon Dealer ($10,500, Sea 1)", buffs: [] },
+      { name: "Musket", cat: "Guns", rarity: "Uncommon", color: "#60a5fa", icon: "🔫", obtain: "Weapon Dealer ($8,000, Sea 1)", buffs: [] },
+
+      // Rare (6)
+      { name: "Acidum Rifle", cat: "Guns", rarity: "Rare", color: "#a855f7", icon: "🧪", obtain: "Factory Raid Drop (Kingdom of Rose, Sea 2)", buffs: [] },
+      { name: "Bizarre Revolver", cat: "Guns", rarity: "Rare", color: "#a855f7", icon: "👻", obtain: "El Rodolfo on Cursed Ship (25 Ectoplasm, Sea 2)", buffs: [] },
+      { name: "Cannon", cat: "Guns", rarity: "Rare", color: "#a855f7", icon: "💣", obtain: "Advanced Weapon Dealer ($100,000, Sea 1)", buffs: [] },
+      { name: "Dual Flintlock", cat: "Guns", rarity: "Rare", color: "#a855f7", icon: "🔫", obtain: "Advanced Weapon Dealer ($65,000, Sea 1)", buffs: [] },
+      { name: "Magma Blaster", cat: "Guns", rarity: "Rare", color: "#a855f7", icon: "🌋", obtain: "Dropped by Magma Admiral (Magma Village, Sea 1)", buffs: [] },
+      { name: "Refined Slingshot", cat: "Guns", rarity: "Rare", color: "#a855f7", icon: "🏹", obtain: "Advanced Weapon Dealer ($30,000, Sea 1)", buffs: [] },
+
+      // Legendary (4)
+      { name: "Bazooka", cat: "Guns", rarity: "Legendary", color: "#ec4899", icon: "🚀", obtain: "Dropped by Wysper / Sky Warlord (Upper Skylands, Sea 1)", buffs: [] },
+      { name: "Kabucha", cat: "Guns", rarity: "Legendary", color: "#ec4899", icon: "🔥", obtain: "The Strongest God / Usopp's Island (1,500 Fragments, Sea 2)", buffs: [] },
+      { name: "Venom Bow", cat: "Guns", rarity: "Legendary", color: "#ec4899", icon: "🐍", obtain: "Dropped by Hydra Leader / Island Empress (Hydra Island, Sea 3)", buffs: [] },
+      { name: "Dragonstorm", cat: "Guns", rarity: "Legendary", color: "#ec4899", icon: "🐉", obtain: "Crafted with Dragon Eggs, Dinosaur Bones, Dragon Scales & Blaze Embers", buffs: [] },
+
+      // Mythical (1)
+      { name: "Skull Guitar", cat: "Guns", rarity: "Mythical", color: "#ef4444", icon: "🎸", obtain: "Haunted Castle Puzzle (Level 2300+ & Full Moon, Sea 3)", buffs: [] },
+      // === ALL ACCESSORIES — BLOCK 1 (1ST SEA & 2ND SEA) ===
+      // 1st Sea
+      { name: "Pink Coat", cat: "Accessories", rarity: "Uncommon", color: "#f472b6", icon: "🧥", obtain: "Prison - Don Megalo Secret", buffs: ["+100 HP", "+25% Movement Speed", "+15% Sea Event Damage", "+5% All Damage", "+100 Energy"] },
+      { name: "Black Cape", cat: "Accessories", rarity: "Rare", color: "#64748b", icon: "🧥", obtain: "Marine Fortress - Parlus (Shop)", buffs: ["+100 HP", "+100 Energy", "+5% All Damage"] },
+      { name: "Coat", cat: "Accessories", rarity: "Rare", color: "#94a3b8", icon: "🧥", obtain: "Marine Fortress - Vice Admiral (Boss)", buffs: ["+200 Energy", "+10% Melee Damage"] },
+      { name: "Cool Shades", cat: "Accessories", rarity: "Rare", color: "#38bdf8", icon: "🕶️", obtain: "Fountain City - Cyborg (Boss)", buffs: ["+100 HP", "+100 Energy", "+7.5% All Damage", "+17.5% Movespeed"] },
+      { name: "Marine Cap", cat: "Accessories", rarity: "Rare", color: "#60a5fa", icon: "🧢", obtain: "As Marine (250k+ Honor), kill a Pirate", buffs: ["+7.5% Sword & Gun Damage", "-10% Sword & Gun CD"] },
+      { name: "Swordsman Hat", cat: "Accessories", rarity: "Rare", color: "#cbd5e1", icon: "🎩", obtain: "Desert - Hasan (Shop)", buffs: ["+10% Sword Damage"] },
+      { name: "Tomoe Ring", cat: "Accessories", rarity: "Rare", color: "#38bdf8", icon: "💍", obtain: "Skylands - Yoshi (Shop)", buffs: ["+10% Fruit Damage"] },
+      { name: "Usoap's Hat", cat: "Accessories", rarity: "Rare", color: "#facc15", icon: "👒", obtain: "As Pirate (250k+ Bounty), kill 3 players", buffs: ["+7.5% Gun Damage", "-15% Gun CD"] },
+
+      // 2nd Sea
+      { name: "Black Spikey Coat", cat: "Accessories", rarity: "Rare", color: "#64748b", icon: "🧥", obtain: "Kingdom of Rose - Jeremy (Boss)", buffs: ["+200 HP", "+200 Energy", "+7.5% All Damage"] },
+      { name: "Blue Spikey Coat", cat: "Accessories", rarity: "Rare", color: "#3b82f6", icon: "🧥", obtain: "Cursed Ship - Cursed Captain (Raid)", buffs: ["+200 HP", "+200 Energy", "+7.5% All Damage"] },
+      { name: "Red Spikey Coat", cat: "Accessories", rarity: "Rare", color: "#ef4444", icon: "🧥", obtain: "Cursed Ship - Cursed Captain (Raid)", buffs: ["+200 HP", "+200 Energy", "+7.5% All Damage"] },
+      { name: "Choppa", cat: "Accessories", rarity: "Rare", color: "#f472b6", icon: "🎩", obtain: "Sea Beasts (2nd & 3rd Sea)", buffs: ["+3% Fruit Damage", "-15% Fruit CD", "+10% Fruit Defense"] },
+      { name: "Ghoul Mask", cat: "Accessories", rarity: "Rare", color: "#ef4444", icon: "🎭", obtain: "Cursed Ship - El Perro (Shop)", buffs: ["+500 Energy", "+10% Melee Life Leech (2.5% PvE)", "+35% Movespeed"] },
+      { name: "Top Hat", cat: "Accessories", rarity: "Rare", color: "#94a3b8", icon: "🎩", obtain: "Sea Beasts (2nd & 3rd Sea)", buffs: ["+3% Melee Damage", "-10% All CD", "+10% Sword Defense"] },
+      { name: "Warrior Helmet", cat: "Accessories", rarity: "Rare", color: "#f97316", icon: "🪖", obtain: "Finishing the Colosseum Quest", buffs: ["-5% Melee & Sword CD", "+12.5% Melee & Sword Damage"] },
+      { name: "Swan Glasses", cat: "Accessories", rarity: "Legendary", color: "#ec4899", icon: "🕶️", obtain: "Kingdom of Rose - Don Swan (Boss)", buffs: ["+250 HP", "+250 Energy", "+8% All Damage", "-8% All CD", "+8% All Defense", "+25% Movespeed"] },
+      { name: "Zebra Cap", cat: "Accessories", rarity: "Legendary", color: "#cbd5e1", icon: "🧢", obtain: "Hot and Cold - Order (Raid)", buffs: ["+100 HP", "+500 Energy", "+10% Sword Damage", "-15% Fruit CD"] },
+      { name: "Dark Coat", cat: "Accessories", rarity: "Mythical", color: "#a855f7", icon: "🧥", obtain: "Dark Arena - Darkbeard (Raid)", buffs: ["+600 HP", "+600 Energy", "+15% Fruit Damage"] },
+      // === ALL ACCESSORIES — BLOCK 2 (3RD SEA) ===
+      { name: "Headband (White)", cat: "Accessories", rarity: "Common", color: "#f8fafc", icon: "🎗️", obtain: "Submerged Island - Sharkman Master (Training)", buffs: ["+2% All Defense", "+10% Movespeed"] },
+      { name: "Headband (Yellow)", cat: "Accessories", rarity: "Common", color: "#facc15", icon: "🎗️", obtain: "Submerged Island - Sharkman Master (Upgrade)", buffs: ["+4% All Defense", "+15% Movespeed"] },
+      { name: "Headband (Orange)", cat: "Accessories", rarity: "Common", color: "#f97316", icon: "🎗️", obtain: "Submerged Island - Sharkman Master (Upgrade)", buffs: ["+5% All Defense", "+15% Movespeed"] },
+      { name: "Headband (Green)", cat: "Accessories", rarity: "Common", color: "#22c55e", icon: "🎗️", obtain: "Submerged Island - Sharkman Master (Upgrade)", buffs: ["+7% All Defense", "+20% Movespeed"] },
+      { name: "Headband (Blue)", cat: "Accessories", rarity: "Common", color: "#3b82f6", icon: "🎗️", obtain: "Submerged Island - Sharkman Master (Upgrade)", buffs: ["+8% All Defense", "+30% Movespeed"] },
+      { name: "Headband (Purple)", cat: "Accessories", rarity: "Common", color: "#a855f7", icon: "🎗️", obtain: "Submerged Island - Sharkman Master (Upgrade)", buffs: ["+10% All Defense", "+40% Movespeed"] },
+      { name: "Headband (Red)", cat: "Accessories", rarity: "Common", color: "#ef4444", icon: "🎗️", obtain: "Submerged Island - Sharkman Master (Upgrade)", buffs: ["+12% All Defense", "+60% Movespeed", "+5% Melee Damage"] },
+      { name: "Headband (Black)", cat: "Accessories", rarity: "Uncommon", color: "#64748b", icon: "🎗️", obtain: "Submerged Island - Sharkman Master (Upgrade)", buffs: ["+1 Instinct Dodge", "+7% Melee Damage", "+16% All Defense", "+20% Movespeed"] },
+
+      { name: "Dojo Belt (White)", cat: "Accessories", rarity: "Uncommon", color: "#f8fafc", icon: "🥋", obtain: "Hydra Island - Dojo Trainer (Quest)", buffs: ["+2% Melee Damage", "+10% Movespeed"] },
+      { name: "Dojo Belt (Yellow)", cat: "Accessories", rarity: "Uncommon", color: "#facc15", icon: "🥋", obtain: "Hydra Island - Dojo Trainer (Quest)", buffs: ["+4% Melee Damage", "+15% Movespeed"] },
+      { name: "Dojo Belt (Orange)", cat: "Accessories", rarity: "Uncommon", color: "#f97316", icon: "🥋", obtain: "Hydra Island - Dojo Trainer (Quest)", buffs: ["+6% Melee Damage", "+15% Movespeed"] },
+      { name: "Dojo Belt (Green)", cat: "Accessories", rarity: "Uncommon", color: "#22c55e", icon: "🥋", obtain: "Hydra Island - Dojo Trainer (Quest)", buffs: ["+8% Melee Damage", "+20% Movespeed"] },
+      { name: "Dojo Belt (Blue)", cat: "Accessories", rarity: "Uncommon", color: "#3b82f6", icon: "🥋", obtain: "Hydra Island - Dojo Trainer (Quest)", buffs: ["+10% Melee Damage", "+30% Movespeed"] },
+      { name: "Dojo Belt (Purple)", cat: "Accessories", rarity: "Uncommon", color: "#a855f7", icon: "🥋", obtain: "Hydra Island - Dojo Trainer (Quest)", buffs: ["+14% Melee Damage", "+40% Movespeed"] },
+      { name: "Dojo Belt (Red)", cat: "Accessories", rarity: "Uncommon", color: "#ef4444", icon: "🥋", obtain: "Hydra Island - Dojo Trainer (Quest)", buffs: ["+12% Melee Damage", "+60% Movespeed"] },
+      { name: "Dojo Belt (Black)", cat: "Accessories", rarity: "Rare", color: "#64748b", icon: "🥋", obtain: "Hydra Island - Dojo Trainer (Quest)", buffs: ["+1 Instinct Dodge", "+16% Melee Damage", "+80% Movespeed"] },
+
+      { name: "Bandanna (Black)", cat: "Accessories", rarity: "Rare", color: "#64748b", icon: "🧣", obtain: "Elite Pirates (Sea 3)", buffs: ["+750 Energy", "+10% Gun, Sword & Melee Damage", "+80% Movespeed"] },
+      { name: "Bandanna (Green)", cat: "Accessories", rarity: "Rare", color: "#22c55e", icon: "🧣", obtain: "Elite Pirates (Sea 3)", buffs: ["+750 Energy", "+10% Gun, Sword & Melee Damage", "+80% Movespeed"] },
+      { name: "Bandanna (Red)", cat: "Accessories", rarity: "Rare", color: "#ef4444", icon: "🧣", obtain: "Elite Pirates (Sea 3)", buffs: ["+750 Energy", "+10% Gun, Sword & Melee Damage", "+80% Movespeed"] },
+
+      { name: "Bear Ears", cat: "Accessories", rarity: "Rare", color: "#a855f7", icon: "🐻", obtain: "Haunted Castle - Death King (Gamble)", buffs: ["+500 Energy", "+10% All Defense"] },
+      { name: "Golden Sunhat", cat: "Accessories", rarity: "Rare", color: "#facc15", icon: "👒", obtain: "Haunted Castle - Death King (Gamble)", buffs: ["+500 HP", "+10% All Damage"] },
+      { name: "Hunter Cape (Black)", cat: "Accessories", rarity: "Rare", color: "#64748b", icon: "🧥", obtain: "Elite Pirates (Sea 3)", buffs: ["+750 HP", "+10% Gun, Sword & Melee Damage", "+80% Movespeed"] },
+      { name: "Hunter Cape (Green)", cat: "Accessories", rarity: "Rare", color: "#22c55e", icon: "🧥", obtain: "Elite Pirates (Sea 3)", buffs: ["+750 HP", "+10% Gun, Sword & Melee Damage", "+80% Movespeed"] },
+      { name: "Hunter Cape (Red)", cat: "Accessories", rarity: "Rare", color: "#ef4444", icon: "🧥", obtain: "Elite Pirates (Sea 3)", buffs: ["+750 HP", "+10% Gun, Sword & Melee Damage", "+80% Movespeed"] },
+      { name: "Jaw Shield", cat: "Accessories", rarity: "Rare", color: "#94a3b8", icon: "🛡️", obtain: "Castle on the Sea - Tacomura", buffs: ["+250 HP", "+500 Energy", "+10% Melee Defense", "+12.5% Melee Damage", "+50% Movespeed"] },
+      { name: "Lei", cat: "Accessories", rarity: "Rare", color: "#4ade80", icon: "🌺", obtain: "Great Tree - Kilo Admiral (Boss)", buffs: ["+50% HP Regen"] },
+      { name: "Pilot Helmet", cat: "Accessories", rarity: "Rare", color: "#a855f7", icon: "🪖", obtain: "Port Town - Stone (Boss)", buffs: ["+250 HP", "+250 Energy", "+10% HP Regen", "+130% Movespeed"] },
+      { name: "Pretty Helmet", cat: "Accessories", rarity: "Rare", color: "#f472b6", icon: "🪖", obtain: "Castle on the Sea - Lunoven", buffs: ["+250 Energy", "+500 HP", "+10% Melee Damage", "+12.5% Melee Defense", "+50% Movespeed"] },
+      { name: "Tooth Necklace", cat: "Accessories", rarity: "Rare", color: "#38bdf8", icon: "📿", obtain: "Tiki Outpost - Shark Hunter (Craft)", buffs: ["+10% Dash Distance", "+25% Sea Event Damage", "+50% Movespeed"] },
+      { name: "T-Rex Skull", cat: "Accessories", rarity: "Rare", color: "#ef4444", icon: "🦖", obtain: "Prehistoric Island - Fossil Expert (Craft)", buffs: ["+750 HP", "+15% Fruit & Melee Defense"] },
+
+      { name: "Dino Hood", cat: "Accessories", rarity: "Legendary", color: "#f97316", icon: "🦖", obtain: "Prehistoric Island - Fossil Expert (Craft)", buffs: ["+500 HP", "+500 Energy", "+15 Dash Distance", "+10% Fruit & Melee Damage", "+50% Movespeed"] },
+      { name: "Feathered Visage", cat: "Accessories", rarity: "Legendary", color: "#38bdf8", icon: "🪶", obtain: "Tiki Outpost - Tyrant of the Skies (Raid)", buffs: ["+300 HP", "+25% HP Regen", "+25% Movespeed"] },
+      { name: "Holy Crown", cat: "Accessories", rarity: "Legendary", color: "#fef08a", icon: "👑", obtain: "Haunted Castle - Soul Reaper (Raid)", buffs: ["+500 HP", "+500 Energy", "+5% Energy Regen", "+5% All Defense", "+5% All Damage"] },
+      { name: "Kitsune Mask", cat: "Accessories", rarity: "Legendary", color: "#38bdf8", icon: "🦊", obtain: "Kitsune Island - Kitsune Shrine (Offering)", buffs: ["+2 Instinct Dodge", "+750 HP", "+50% Terror Vision", "+15% Fruit Meter", "+10% Fruit Damage"] },
+      { name: "Kitsune Ribbon", cat: "Accessories", rarity: "Legendary", color: "#60a5fa", icon: "🎀", obtain: "Kitsune Island - Kitsune Shrine (Offering)", buffs: ["+7 Dash Speed", "+2500 Energy", "+10% Fruit Defense", "+15% HP Regen", "-25% Flashstep CD", "+30% Movespeed"] },
+      { name: "Leviathan Crown", cat: "Accessories", rarity: "Legendary", color: "#38bdf8", icon: "👑", obtain: "Tiki Outpost - Beast Hunter (Craft)", buffs: ["+1 Instinct Dodge", "+12% Melee Damage", "+25% HP Regen", "+35% Sea Event Damage", "+40% Material Drop"] },
+      { name: "Leviathan Shield", cat: "Accessories", rarity: "Mythical", color: "#38bdf8", icon: "🛡️", obtain: "Tiki Outpost - Beast Hunter (Craft)", buffs: ["+15% Melee/Sword/Gun Def", "+30% Sea Event Def", "+90% Water Reduction", "+1,200 HP"] },
+      { name: "Musketeer Hat", cat: "Accessories", rarity: "Legendary", color: "#facc15", icon: "🎩", obtain: "Floating Turtle - Citizen (Quest)", buffs: ["+12.5% Sword & Gun Damage", "+12.5% Sword & Gun CD"] },
+      { name: "Pale Scarf", cat: "Accessories", rarity: "Legendary", color: "#ec4899", icon: "🧣", obtain: "Sea of Treats - Cake Prince / Dough King", buffs: ["+2 Instinct Dodge", "+10% Instinct Vision", "+15% Fruit & Sword Damage"] },
+      { name: "Terror Jaw", cat: "Accessories", rarity: "Legendary", color: "#818cf8", icon: "🦈", obtain: "Tiki Outpost - Beast Hunter (Craft)", buffs: ["+200 HP", "+200 Energy", "-10% All CD", "+10% Sword Damage", "+20% Sea Event Defense"] },
+      { name: "Valkyrie Helm", cat: "Accessories", rarity: "Legendary", color: "#facc15", icon: "⛑️", obtain: "Castle on the Sea - rip_indra True Form", buffs: ["+15% Sword Damage", "+600 HP", "+600 Energy"] },
+      // === ALL 24 TRINKETS (DUNGEON RINGS — GRADES I TO IV) ===
+      // Ring of Might
+      { name: "Ring of Might (Grade I)", cat: "Trinkets", rarity: "Uncommon", color: "#60a5fa", icon: "💍", obtain: "Dungeon Drop (Grade I)", buffs: ["+10 Melee", "+20 Sword"] },
+      { name: "Ring of Might (Grade II)", cat: "Trinkets", rarity: "Rare", color: "#a855f7", icon: "💍", obtain: "Dungeon Drop (Grade II)", buffs: ["+20 Melee", "+40 Sword"] },
+      { name: "Ring of Might (Grade III)", cat: "Trinkets", rarity: "Legendary", color: "#ec4899", icon: "💍", obtain: "Dungeon Drop (Grade III)", buffs: ["+35 Melee", "+65 Sword", "+1 Modifier Slot"] },
+      { name: "Ring of Might (Grade IV)", cat: "Trinkets", rarity: "Mythical", color: "#ef4444", icon: "💍", obtain: "Dungeon Drop (Grade IV)", buffs: ["+50 Melee", "+90 Sword", "+2 Modifier Slots"] },
+
+      // Ring of Spirit
+      { name: "Ring of Spirit (Grade I)", cat: "Trinkets", rarity: "Uncommon", color: "#60a5fa", icon: "💍", obtain: "Dungeon Drop (Grade I)", buffs: ["+10 Fruit", "+20 Melee"] },
+      { name: "Ring of Spirit (Grade II)", cat: "Trinkets", rarity: "Rare", color: "#a855f7", icon: "💍", obtain: "Dungeon Drop (Grade II)", buffs: ["+20 Fruit", "+40 Melee"] },
+      { name: "Ring of Spirit (Grade III)", cat: "Trinkets", rarity: "Legendary", color: "#ec4899", icon: "💍", obtain: "Dungeon Drop (Grade III)", buffs: ["+35 Fruit", "+65 Melee", "+1 Modifier Slot"] },
+      { name: "Ring of Spirit (Grade IV)", cat: "Trinkets", rarity: "Mythical", color: "#ef4444", icon: "💍", obtain: "Dungeon Drop (Grade IV)", buffs: ["+50 Fruit", "+90 Melee", "+2 Modifier Slots"] },
+
+      // Ring of Steelheart
+      { name: "Ring of Steelheart (Grade I)", cat: "Trinkets", rarity: "Uncommon", color: "#60a5fa", icon: "💍", obtain: "Dungeon Drop (Grade I)", buffs: ["+20 Fruit", "+30 Gun"] },
+      { name: "Ring of Steelheart (Grade II)", cat: "Trinkets", rarity: "Rare", color: "#a855f7", icon: "💍", obtain: "Dungeon Drop (Grade II)", buffs: ["+40 Fruit", "+60 Gun"] },
+      { name: "Ring of Steelheart (Grade III)", cat: "Trinkets", rarity: "Legendary", color: "#ec4899", icon: "💍", obtain: "Dungeon Drop (Grade III)", buffs: ["+65 Fruit", "+95 Gun", "+1 Modifier Slot"] },
+      { name: "Ring of Steelheart (Grade IV)", cat: "Trinkets", rarity: "Mythical", color: "#ef4444", icon: "💍", obtain: "Dungeon Drop (Grade IV)", buffs: ["+90 Fruit", "+130 Gun", "+2 Modifier Slots"] },
+
+      // Ring of Arcanist
+      { name: "Ring of Arcanist (Grade I)", cat: "Trinkets", rarity: "Uncommon", color: "#60a5fa", icon: "💍", obtain: "Dungeon Drop (Grade I)", buffs: ["+30 Fruit", "+20 Defense"] },
+      { name: "Ring of Arcanist (Grade II)", cat: "Trinkets", rarity: "Rare", color: "#a855f7", icon: "💍", obtain: "Dungeon Drop (Grade II)", buffs: ["+60 Fruit", "+40 Defense"] },
+      { name: "Ring of Arcanist (Grade III)", cat: "Trinkets", rarity: "Legendary", color: "#ec4899", icon: "💍", obtain: "Dungeon Drop (Grade III)", buffs: ["+95 Fruit", "+65 Defense", "+1 Modifier Slot"] },
+      { name: "Ring of Arcanist (Grade IV)", cat: "Trinkets", rarity: "Mythical", color: "#ef4444", icon: "💍", obtain: "Dungeon Drop (Grade IV)", buffs: ["+130 Fruit", "+90 Defense", "+2 Modifier Slots"] },
+
+      // Ring of Outlaw
+      { name: "Ring of Outlaw (Grade I)", cat: "Trinkets", rarity: "Uncommon", color: "#60a5fa", icon: "💍", obtain: "Dungeon Drop (Grade I)", buffs: ["+25 Gun", "+25 Sword"] },
+      { name: "Ring of Outlaw (Grade II)", cat: "Trinkets", rarity: "Rare", color: "#a855f7", icon: "💍", obtain: "Dungeon Drop (Grade II)", buffs: ["+50 Gun", "+50 Sword"] },
+      { name: "Ring of Outlaw (Grade III)", cat: "Trinkets", rarity: "Legendary", color: "#ec4899", icon: "💍", obtain: "Dungeon Drop (Grade III)", buffs: ["+80 Gun", "+80 Sword", "+1 Modifier Slot"] },
+      { name: "Ring of Outlaw (Grade IV)", cat: "Trinkets", rarity: "Mythical", color: "#ef4444", icon: "💍", obtain: "Dungeon Drop (Grade IV)", buffs: ["+110 Gun", "+110 Sword", "+2 Modifier Slots"] },
+
+      // Ring of Twin Blades
+      { name: "Ring of Twin Blades (Grade I)", cat: "Trinkets", rarity: "Uncommon", color: "#60a5fa", icon: "💍", obtain: "Dungeon Drop (Grade I)", buffs: ["+25 Fruit", "+25 Sword"] },
+      { name: "Ring of Twin Blades (Grade II)", cat: "Trinkets", rarity: "Rare", color: "#a855f7", icon: "💍", obtain: "Dungeon Drop (Grade II)", buffs: ["+50 Fruit", "+50 Sword"] },
+      { name: "Ring of Twin Blades (Grade III)", cat: "Trinkets", rarity: "Legendary", color: "#ec4899", icon: "💍", obtain: "Dungeon Drop (Grade III)", buffs: ["+80 Fruit", "+80 Sword", "+1 Modifier Slot"] },
+      { name: "Ring of Twin Blades (Grade IV)", cat: "Trinkets", rarity: "Mythical", color: "#ef4444", icon: "💍", obtain: "Dungeon Drop (Grade IV)", buffs: ["+110 Fruit", "+110 Sword", "+2 Modifier Slots"] },
+      // === ALL TITLES — BLOCK 1 (#001 to #035) ===
+      { name: "#001 The Unleashed", cat: "Titles", rarity: "Uncommon", color: "#60a5fa", icon: "👑", obtain: "Unlock Human V2", buffs: [] },
+      { name: "#002 Unmatched Speed", cat: "Titles", rarity: "Uncommon", color: "#60a5fa", icon: "⚡", obtain: "Unlock Rabbit V2", buffs: [] },
+      { name: "#003 Sea Monster", cat: "Titles", rarity: "Uncommon", color: "#38bdf8", icon: "🦈", obtain: "Unlock Shark V2", buffs: [] },
+      { name: "#004 Sacred Warrior", cat: "Titles", rarity: "Uncommon", color: "#facc15", icon: "👼", obtain: "Unlock Angel V2", buffs: [] },
+      { name: "#005 The Ghoul", cat: "Titles", rarity: "Uncommon", color: "#ef4444", icon: "🧛", obtain: "Unlock Ghoul V2", buffs: [] },
+      { name: "#006 The Cyborg", cat: "Titles", rarity: "Uncommon", color: "#a855f7", icon: "🤖", obtain: "Unlock Cyborg V2", buffs: [] },
+      { name: "#007 Elder Wyrm", cat: "Titles", rarity: "Uncommon", color: "#f97316", icon: "🐉", obtain: "Unlock Draco V2", buffs: [] },
+      { name: "#008 Full Power", cat: "Titles", rarity: "Rare", color: "#a855f7", icon: "🔥", obtain: "Unlock Human V3", buffs: [] },
+      { name: "#009 Godspeed", cat: "Titles", rarity: "Rare", color: "#a855f7", icon: "⚡", obtain: "Unlock Rabbit V3", buffs: [] },
+      { name: "#010 Warrior of the Sea", cat: "Titles", rarity: "Rare", color: "#38bdf8", icon: "🌊", obtain: "Unlock Shark V3", buffs: [] },
+      { name: "#011 Perfect Being", cat: "Titles", rarity: "Rare", color: "#facc15", icon: "✨", obtain: "Unlock Angel V3", buffs: [] },
+      { name: "#012 Hell Hound", cat: "Titles", rarity: "Rare", color: "#ef4444", icon: "🐺", obtain: "Unlock Ghoul V3", buffs: [] },
+      { name: "#013 War Machine", cat: "Titles", rarity: "Rare", color: "#818cf8", icon: "⚙️", obtain: "Unlock Cyborg V3", buffs: [] },
+      { name: "#014 Berserker", cat: "Titles", rarity: "Legendary", color: "#ef4444", icon: "💢", obtain: "Unlock Human V4", buffs: [] },
+      { name: "#015 Ancient Flame", cat: "Titles", rarity: "Rare", color: "#f97316", icon: "🔥", obtain: "Unlock Draco V3", buffs: [] },
+      { name: "#016 Thunderbolt", cat: "Titles", rarity: "Legendary", color: "#38bdf8", icon: "⚡", obtain: "Unlock Rabbit V4", buffs: [] },
+      { name: "#017 Leviathan", cat: "Titles", rarity: "Legendary", color: "#38bdf8", icon: "🐉", obtain: "Unlock Shark V4", buffs: [] },
+      { name: "#018 His Majesty", cat: "Titles", rarity: "Legendary", color: "#facc15", icon: "👑", obtain: "Unlock Angel V4", buffs: [] },
+      { name: "#019 Nightwalker", cat: "Titles", rarity: "Legendary", color: "#a855f7", icon: "🌑", obtain: "Unlock Ghoul V4", buffs: [] },
+      { name: "#020 Genesis", cat: "Titles", rarity: "Legendary", color: "#60a5fa", icon: "🤖", obtain: "Unlock Cyborg V4", buffs: [] },
+      { name: "#021 Primordial Guardian", cat: "Titles", rarity: "Legendary", color: "#f97316", icon: "🛡️", obtain: "Unlock Draco V4", buffs: [] },
+      { name: "#022 Pirate Hunter", cat: "Titles", rarity: "Rare", color: "#ef4444", icon: "🏴‍☠️", obtain: "Reach 5M+ Bounty or Honor", buffs: [] },
+      { name: "#023 Bounty Hunter", cat: "Titles", rarity: "Rare", color: "#ef4444", icon: "🎯", obtain: "Reach 5M+ Bounty or Honor", buffs: [] },
+      { name: "#024 Warlord of the Sea", cat: "Titles", rarity: "Legendary", color: "#ec4899", icon: "⚔️", obtain: "Reach 10M+ Bounty", buffs: [] },
+      { name: "#025 Emperor of the Sea", cat: "Titles", rarity: "Mythical", color: "#ef4444", icon: "👑", obtain: "Reach 20M+ Bounty", buffs: [] },
+      { name: "#026 Empress of the Sea", cat: "Titles", rarity: "Mythical", color: "#f472b6", icon: "👑", obtain: "Reach 20M+ Bounty", buffs: [] },
+      { name: "#027 Admiral", cat: "Titles", rarity: "Legendary", color: "#3b82f6", icon: "⚓", obtain: "Reach 10M+ Honor", buffs: [] },
+      { name: "#028 Fleet Admiral", cat: "Titles", rarity: "Mythical", color: "#38bdf8", icon: "⚓", obtain: "Reach 20M+ Honor", buffs: [] },
+      { name: "#029 Enlightened One", cat: "Titles", rarity: "Rare", color: "#facc15", icon: "✨", obtain: "Unlock any awakening", buffs: [] },
+      { name: "#030 Awakened One", cat: "Titles", rarity: "Rare", color: "#facc15", icon: "🌟", obtain: "Unlock any awakening", buffs: [] },
+      { name: "#031 Over Heaven", cat: "Titles", rarity: "Rare", color: "#f8fafc", icon: "☁️", obtain: "Unlock any awakening", buffs: [] },
+      { name: "#032 Over Hell", cat: "Titles", rarity: "Rare", color: "#ef4444", icon: "🔥", obtain: "Unlock any awakening", buffs: [] },
+      { name: "#033 Flame Fist", cat: "Titles", rarity: "Rare", color: "#f97316", icon: "👊", obtain: "Unlock Flame awakening", buffs: [] },
+      { name: "#034 The Ice Queen", cat: "Titles", rarity: "Rare", color: "#38bdf8", icon: "❄️", obtain: "Unlock Ice awakening", buffs: [] },
+      { name: "#035 The Ice King", cat: "Titles", rarity: "Rare", color: "#38bdf8", icon: "❄️", obtain: "Unlock Ice awakening", buffs: [] },
+      // === ALL TITLES — BLOCK 2 (#036 to #070) ===
+      { name: "#036 The Strongest One", cat: "Titles", rarity: "Rare", color: "#60a5fa", icon: "🌊", obtain: "Unlock Quake Awakening", buffs: [] },
+      { name: "#037 The First Light", cat: "Titles", rarity: "Rare", color: "#facc15", icon: "✨", obtain: "Unlock Light awakening", buffs: [] },
+      { name: "#038 Dark Lord", cat: "Titles", rarity: "Rare", color: "#6366f1", icon: "🌑", obtain: "Unlock Dark awakening", buffs: [] },
+      { name: "#039 The Spider", cat: "Titles", rarity: "Rare", color: "#c084fc", icon: "🕸️", obtain: "Unlock Spider awakening", buffs: [] },
+      { name: "#040 Thunder God", cat: "Titles", rarity: "Mythical", color: "#38bdf8", icon: "⚡", obtain: "Unlock Rumble awakening (Unobtainable)", buffs: [] },
+      { name: "#041 The Red Dog", cat: "Titles", rarity: "Rare", color: "#ef4444", icon: "🌋", obtain: "Unlock Magma awakening", buffs: [] },
+      { name: "#042 Colossal God", cat: "Titles", rarity: "Legendary", color: "#facc15", icon: "🟡", obtain: "Unlock Buddha awakening", buffs: [] },
+      { name: "#043 Desert Prince", cat: "Titles", rarity: "Rare", color: "#eab308", icon: "⏳", obtain: "Unlock Sand awakening", buffs: [] },
+      { name: "#044 The Phoenix", cat: "Titles", rarity: "Legendary", color: "#38bdf8", icon: "🐦‍🔥", obtain: "Unlock Phoenix awakening", buffs: [] },
+      { name: "#045 Bread Chaser", cat: "Titles", rarity: "Legendary", color: "#f472b6", icon: "🍩", obtain: "Unlock Dough awakening", buffs: [] },
+      { name: "#046 Innovator", cat: "Titles", rarity: "Mythical", color: "#facc15", icon: "🏆", obtain: "Vote at Roblox Innovation Awards 2024", buffs: [] },
+      { name: "#047 Pygglor, Devourer of Worlds", cat: "Titles", rarity: "Mythical", color: "#ef4444", icon: "🐷", obtain: "Defeat Undercovertommy", buffs: [] },
+      { name: "#048 Wen Lord Toad", cat: "Titles", rarity: "Mythical", color: "#22c55e", icon: "🐸", obtain: "Defeat Wenlocktoad", buffs: [] },
+      { name: "#049 Big News", cat: "Titles", rarity: "Common", color: "#94a3b8", icon: "📰", obtain: "Redeem the code BIGNEWS", buffs: [] },
+      { name: "#050 YouTuber", cat: "Titles", rarity: "Mythical", color: "#ef4444", icon: "▶️", obtain: "Given by admins to Blox Fruits Content Creators", buffs: [] },
+      { name: "#051 Ace Squad", cat: "Titles", rarity: "Legendary", color: "#f97316", icon: "🔥", obtain: "Defeat the content creator TheGreatAce", buffs: [] },
+      { name: "#052 Officially a Noob", cat: "Titles", rarity: "Legendary", color: "#60a5fa", icon: "🎮", obtain: "Defeat the content creator OfficialNoobie", buffs: [] },
+      { name: "#053 Water Gang", cat: "Titles", rarity: "Legendary", color: "#38bdf8", icon: "💧", obtain: "Defeat the content creator Daigrock", buffs: [] },
+      { name: "#054 Don Axiore Familia", cat: "Titles", rarity: "Legendary", color: "#a855f7", icon: "👑", obtain: "Defeat the content creator Axiore", buffs: [] },
+      { name: "#055 Mafia Gang", cat: "Titles", rarity: "Legendary", color: "#64748b", icon: "🎩", obtain: "Defeat the content creator Bluxxy Gaming", buffs: [] },
+      { name: "#056 Heorua Family", cat: "Titles", rarity: "Legendary", color: "#ec4899", icon: "⚔️", obtain: "Defeat the content creator Heorua", buffs: [] },
+      { name: "#057 Magic Slayer", cat: "Titles", rarity: "Legendary", color: "#a855f7", icon: "🪄", obtain: "Defeat the content creator Magicbus", buffs: [] },
+      { name: "#058 Kitt Katt", cat: "Titles", rarity: "Legendary", color: "#f97316", icon: "🐱", obtain: "Defeat the content creator Kitt Gaming", buffs: [] },
+      { name: "#059 Team JC", cat: "Titles", rarity: "Legendary", color: "#3b82f6", icon: "🛡️", obtain: "Defeat the content creator JCWK", buffs: [] },
+      { name: "#060 El Combo God", cat: "Titles", rarity: "Legendary", color: "#facc15", icon: "💥", obtain: "Defeat the content creator fer999", buffs: [] },
+      { name: "#061 Nakama Forever", cat: "Titles", rarity: "Legendary", color: "#22c55e", icon: "🤝", obtain: "Defeat the YouTuber MeEnyu", buffs: [] },
+      { name: "#062 Endless Fantasy", cat: "Titles", rarity: "Legendary", color: "#818cf8", icon: "🌌", obtain: "Defeat the content creator Rajo_END", buffs: [] },
+      { name: "#063 El Krazy Editor", cat: "Titles", rarity: "Mythical", color: "#ef4444", icon: "🎬", obtain: "Defeat the content editor Zioles", buffs: [] },
+      { name: "#064 rip_family", cat: "Titles", rarity: "Legendary", color: "#f8fafc", icon: "⚔️", obtain: "Join Roblox group rip_family & get higher role", buffs: [] },
+      { name: "#065 red_legion", cat: "Titles", rarity: "Legendary", color: "#ef4444", icon: "🛡️", obtain: "Join Roblox group red_legion & get higher role", buffs: [] },
+      { name: "#066 Justice Seeker", cat: "Titles", rarity: "Common", color: "#60a5fa", icon: "⚖️", obtain: "Claim a bounty as a Marine", buffs: [] },
+      { name: "#067 Empty Vessel", cat: "Titles", rarity: "Common", color: "#94a3b8", icon: "🔋", obtain: "Run out of energy", buffs: [] },
+      { name: "#068 The Unlucky", cat: "Titles", rarity: "Common", color: "#94a3b8", icon: "💀", obtain: "Die to a regular enemy", buffs: [] },
+      { name: "#069 The Vanquished", cat: "Titles", rarity: "Common", color: "#94a3b8", icon: "☠️", obtain: "Die to a boss", buffs: [] },
+      { name: "#070 Fallen Hero", cat: "Titles", rarity: "Common", color: "#94a3b8", icon: "⚰️", obtain: "Die to a raid boss", buffs: [] },
+      // === ALL TITLES — BLOCK 3 (#071 to #100) ===
+      { name: "#071 Iron Man", cat: "Titles", rarity: "Rare", color: "#94a3b8", icon: "🦾", obtain: "Reach max Aura", buffs: [] },
+      { name: "#072 Ultra Instinct", cat: "Titles", rarity: "Rare", color: "#f8fafc", icon: "👁️", obtain: "Reach max Instinct", buffs: [] },
+      { name: "#073 Mad Scientist", cat: "Titles", rarity: "Common", color: "#22c55e", icon: "🧪", obtain: "Buy a regular Microchip", buffs: [] },
+      { name: "#074 The Professor", cat: "Titles", rarity: "Rare", color: "#38bdf8", icon: "🔬", obtain: "Buy a special Microchip", buffs: [] },
+      { name: "#075 The Shadow", cat: "Titles", rarity: "Common", color: "#64748b", icon: "🌑", obtain: "Stay in a server for more than 1 hour", buffs: [] },
+      { name: "#076 The Vampire", cat: "Titles", rarity: "Rare", color: "#ef4444", icon: "🧛", obtain: "Stay in a server for more than 4 hours", buffs: [] },
+      { name: "#077 Dracula", cat: "Titles", rarity: "Legendary", color: "#dc2626", icon: "🦇", obtain: "Stay in a server for more than 12 hours", buffs: [] },
+      { name: "#078 The Grandfather", cat: "Titles", rarity: "Common", color: "#94a3b8", icon: "🧬", obtain: "Trade Fragments for a Race Reroll", buffs: [] },
+      { name: "#079 Jack of All Trades", cat: "Titles", rarity: "Common", color: "#60a5fa", icon: "📊", obtain: "Trade Fragments for a Stats Refund", buffs: [] },
+      { name: "#080 The Undefeated One", cat: "Titles", rarity: "Rare", color: "#f97316", icon: "❤️‍🔥", obtain: "Survive player damage with less than 50 HP left", buffs: [] },
+      { name: "#081 Immortal Being", cat: "Titles", rarity: "Legendary", color: "#facc15", icon: "💫", obtain: "Survive player damage with 1 HP left", buffs: [] },
+      { name: "#082 The Mad King", cat: "Titles", rarity: "Rare", color: "#a855f7", icon: "♟️", obtain: "Use castling in a chess match", buffs: [] },
+      { name: "#083 The Mastermind", cat: "Titles", rarity: "Rare", color: "#818cf8", icon: "👑", obtain: "Defeat your opponent in the chess game", buffs: [] },
+      { name: "#084 The Dog", cat: "Titles", rarity: "Common", color: "#f97316", icon: "🐕", obtain: "Talk to the doghouse", buffs: [] },
+      { name: "#085 Ship Destroyer", cat: "Titles", rarity: "Common", color: "#38bdf8", icon: "🚢", obtain: "Destroy a ship with a cannon", buffs: [] },
+      { name: "#086 The Explorer", cat: "Titles", rarity: "Common", color: "#4ade80", icon: "🧭", obtain: "Reach Level 800", buffs: [] },
+      { name: "#087 The Adventurer", cat: "Titles", rarity: "Common", color: "#4ade80", icon: "🗺️", obtain: "Reach Level 1000", buffs: [] },
+      { name: "#088 The Mercenary", cat: "Titles", rarity: "Uncommon", color: "#60a5fa", icon: "⚔️", obtain: "Reach Level 1200", buffs: [] },
+      { name: "#089 The Viking", cat: "Titles", rarity: "Uncommon", color: "#60a5fa", icon: "🪓", obtain: "Reach Level 1600", buffs: [] },
+      { name: "#090 The Pioneer", cat: "Titles", rarity: "Rare", color: "#a855f7", icon: "🚩", obtain: "Reach Level 2000", buffs: [] },
+      { name: "#091 The Glorious", cat: "Titles", rarity: "Rare", color: "#a855f7", icon: "🌟", obtain: "Reach Level 2400", buffs: [] },
+      { name: "#092 The Master", cat: "Titles", rarity: "Legendary", color: "#facc15", icon: "🏆", obtain: "Reach MAX mastery on any weapon/fruit/style/rod", buffs: [] },
+      { name: "#093 Unbreakable Will", cat: "Titles", rarity: "Legendary", color: "#facc15", icon: "💪", obtain: "Reach MAX mastery on any weapon/fruit/style/rod", buffs: [] },
+      { name: "#094 Fist of Death", cat: "Titles", rarity: "Legendary", color: "#ef4444", icon: "👊", obtain: "Reach MAX mastery on a Fighting Style", buffs: [] },
+      { name: "#095 God Blade", cat: "Titles", rarity: "Legendary", color: "#38bdf8", icon: "⚔️", obtain: "Reach MAX mastery on a Sword", buffs: [] },
+      { name: "#096 King Sniper", cat: "Titles", rarity: "Legendary", color: "#22c55e", icon: "🎯", obtain: "Reach MAX mastery on a Gun", buffs: [] },
+      { name: "#097 Beyond the Sea", cat: "Titles", rarity: "Legendary", color: "#a855f7", icon: "🍏", obtain: "Reach MAX mastery on a Blox Fruit", buffs: [] },
+      { name: "#098 Broken Heart", cat: "Titles", rarity: "Common", color: "#f472b6", icon: "💔", obtain: "Run out of time in a raid", buffs: [] },
+      { name: "#099 The Conqueror", cat: "Titles", rarity: "Common", color: "#4ade80", icon: "🏅", obtain: "Complete a raid", buffs: [] },
+      { name: "#100 Last Hope", cat: "Titles", rarity: "Rare", color: "#facc15", icon: "🛡️", obtain: "Be the last survivor in a raid", buffs: [] },
+      { name: "#101 The Supersonic", cat: "Titles", rarity: "Rare", color: "#38bdf8", icon: "⚡", obtain: "Complete a raid in less than 5:00 minutes", buffs: [] },
+      { name: "#102 The Flash", cat: "Titles", rarity: "Legendary", color: "#facc15", icon: "⚡", obtain: "Complete a raid in less than 3:30 minutes", buffs: [] },
+      { name: "#103 The Champion", cat: "Titles", rarity: "Common", color: "#60a5fa", icon: "🏆", obtain: "Complete Bartilo's mission", buffs: [] },
+      { name: "#104 Tide Warrior", cat: "Titles", rarity: "Common", color: "#38bdf8", icon: "🌊", obtain: "Die to Water", buffs: [] },
+      { name: "#105 The Toxic", cat: "Titles", rarity: "Rare", color: "#22c55e", icon: "☣️", obtain: "Win a fruit from a factory event", buffs: [] },
+      { name: "#106 Blessed One", cat: "Titles", rarity: "Rare", color: "#facc15", icon: "✨", obtain: "Find a fruit", buffs: [] },
+      { name: "#107 Equal to the Heavens", cat: "Titles", rarity: "Mythical", color: "#a855f7", icon: "👑", obtain: "Defeat a Blox Fruits admin", buffs: [] },
+      { name: "#108 The Rich", cat: "Titles", rarity: "Common", color: "#4ade80", icon: "💰", obtain: "Obtain 5M+ Beli", buffs: [] },
+      { name: "#109 Unlimited Money", cat: "Titles", rarity: "Rare", color: "#4ade80", icon: "💵", obtain: "Obtain 20M+ Beli", buffs: [] },
+      { name: "#110 The Richest in the World", cat: "Titles", rarity: "Legendary", color: "#facc15", icon: "💎", obtain: "Obtain 50M+ Beli", buffs: [] },
+      { name: "#111 The Swordsman", cat: "Titles", rarity: "Rare", color: "#cbd5e1", icon: "⚔️", obtain: "Obtain a sword from the Legendary Sword Dealer", buffs: [] },
+      { name: "#112 The Collector", cat: "Titles", rarity: "Rare", color: "#a855f7", icon: "🎒", obtain: "Buy something from Legendary Sword Dealer or Master of Auras", buffs: [] },
+      { name: "#113 Beast Hunter", cat: "Titles", rarity: "Common", color: "#38bdf8", icon: "🐉", obtain: "Defeat a Sea Beast", buffs: [] },
+      { name: "#114 The Beast", cat: "Titles", rarity: "Legendary", color: "#ef4444", icon: "🌊", obtain: "Defeat 25 Sea Beasts (Currently glitched)", buffs: [] },
+      { name: "#115 The Lost Soul", cat: "Titles", rarity: "Common", color: "#94a3b8", icon: "👻", obtain: "Die to factory poison", buffs: [] },
+      { name: "#116 Forbidden One", cat: "Titles", rarity: "Rare", color: "#6366f1", icon: "🌑", obtain: "Find the Fist of Darkness in a chest", buffs: [] },
+      { name: "#117 The Troll", cat: "Titles", rarity: "Common", color: "#f97316", icon: "🤡", obtain: "Die with a fruit in your hotbar", buffs: [] },
+      { name: "#118 Hidden Power", cat: "Titles", rarity: "Common", color: "#4ade80", icon: "🍏", obtain: "Eat a physical Blox Fruit", buffs: [] },
+      { name: "#119 Heavenly Devil", cat: "Titles", rarity: "Rare", color: "#f472b6", icon: "🦩", obtain: "Defeat Don Swan once", buffs: [] },
+      { name: "#120 The Cursed One", cat: "Titles", rarity: "Rare", color: "#a855f7", icon: "🌑", obtain: "Defeat Darkbeard once", buffs: [] },
+      { name: "#121 Beyond Death", cat: "Titles", rarity: "Rare", color: "#38bdf8", icon: "⚡", obtain: "Defeat Order once", buffs: [] },
+      { name: "#122 Night's Edge", cat: "Titles", rarity: "Rare", color: "#6366f1", icon: "🚢", obtain: "Defeat the Cursed Captain once", buffs: [] },
+      { name: "#123 Kind-Hearted", cat: "Titles", rarity: "Common", color: "#f472b6", icon: "💝", obtain: "Drop a fruit", buffs: [] },
+      { name: "#124 The Kraken", cat: "Titles", rarity: "Common", color: "#38bdf8", icon: "🐙", obtain: "Drop a fruit to the sea", buffs: [] },
+      { name: "#125 Lavish Living", cat: "Titles", rarity: "Common", color: "#facc15", icon: "🛍️", obtain: "Buy any fruit from the Blox Fruit Dealer", buffs: [] },
+      { name: "#126 Night Owl", cat: "Titles", rarity: "Rare", color: "#818cf8", icon: "🦉", obtain: "Buy a 1M+ value fruit from the Blox Fruit Dealer", buffs: [] },
+      { name: "#127 Wicked Captain", cat: "Titles", rarity: "Mythical", color: "#a855f7", icon: "🧥", obtain: "Obtain the Dark Coat", buffs: [] },
+      { name: "#128 Dragonborn", cat: "Titles", rarity: "Common", color: "#f97316", icon: "🐉", obtain: "Unlock Dragon Breath", buffs: [] },
+      { name: "#129 Burning Leg", cat: "Titles", rarity: "Rare", color: "#ef4444", icon: "🔥", obtain: "Unlock Death Step", buffs: [] },
+      { name: "#130 Sharkman", cat: "Titles", rarity: "Rare", color: "#38bdf8", icon: "🦈", obtain: "Unlock Sharkman Karate", buffs: [] },
+      { name: "#131 Samurai", cat: "Titles", rarity: "Rare", color: "#ef4444", icon: "⚔️", obtain: "Unlock Rengoku and equip it", buffs: [] },
+      { name: "#132 The Silent", cat: "Titles", rarity: "Common", color: "#94a3b8", icon: "🤫", obtain: "Die to a player below Level 800", buffs: [] },
+      { name: "#133 The Executioner", cat: "Titles", rarity: "Rare", color: "#ef4444", icon: "🪓", obtain: "Die to a Max Level player (while Max Level)", buffs: [] },
+      { name: "#134 The Stalker", cat: "Titles", rarity: "Common", color: "#64748b", icon: "👁️", obtain: "Defeat a player at the same level as yours", buffs: [] }
+ ];
+
+    let activeCategory = "All";
+
+    function renderIndex() {
+      const query = document.getElementById("searchInput").value.toLowerCase().trim();
+      const grid = document.getElementById("indexGrid");
+      grid.innerHTML = "";
+
+      const filtered = indexItems.filter(item => {
+        const matchCat = activeCategory === "All" || item.cat === activeCategory;
+        const inName = item.name.toLowerCase().includes(query);
+        const inObtain = item.obtain.toLowerCase().includes(query);
+        const inBuffs = item.buffs.some(b => b.toLowerCase().includes(query));
+        return matchCat && (inName || inObtain || inBuffs);
+      });
+
+      document.getElementById("resultCount").textContent = filtered.length + (filtered.length === 1 ? " item" : " items");
+
+      filtered.forEach(item => {
+        const rClass = "r-" + item.rarity.toLowerCase();
+        const card = document.createElement("div");
+        card.className = "item-card";
+
+        let bottomHtml = item.buffs.length > 0
+          ? `<div class="buff-list">${item.buffs.map(b => `<span class="buff-tag">${b}</span>`).join("")}</div>`
+          : `<div class="obtain-text">${item.obtain}</div>`;
+
+        card.innerHTML = `
+          <div class="card-top">
+            <div class="item-artwork">${getArtwork(item.cat, item.color, item.icon)}</div>
+            <div>
+              <div class="item-name">${item.name}</div>
+              <div class="item-cat">${item.cat}</div>
+            </div>
+          </div>
+          <span class="rarity-badge ${rClass}">${item.rarity}</span>
+          ${bottomHtml}
+        `;
+        card.onclick = () => openDetail(item);
+        grid.appendChild(card);
+      });
+    }
+
+    function openDetail(item) {
+      document.getElementById("mArt").innerHTML = getArtwork(item.cat, item.color, item.icon);
+      document.getElementById("mName").textContent = item.name;
+      document.getElementById("mCat").textContent = item.cat;
+      const rClass = "r-" + item.rarity.toLowerCase();
+      document.getElementById("mRarity").innerHTML = `<span class="rarity-badge ${rClass}">${item.rarity}</span>`;
+      document.getElementById("mObtain").textContent = item.obtain;
+
+      const buffWrap = document.getElementById("mBuffWrap");
+      const buffBox = document.getElementById("mBuffs");
+      if (item.buffs.length > 0) {
+        buffWrap.style.display = "block";
+        buffBox.innerHTML = item.buffs.map(b => `<span class="buff-tag">${b}</span>`).join("");
+      } else {
+        buffWrap.style.display = "none";
+      }
+      document.getElementById("detailModal").style.display = "flex";
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCategory = btn.getAttribute("data-cat");
+        renderIndex();
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderIndex);
+    renderIndex();
+  </script>
+<div id="servicesModal" style="display:none; position:fixed; inset:0; background:rgba(3,3,6,0.85); backdrop-filter:blur(8px); align-items:center; justify-content:center; padding:20px; z-index:999;">
+    <div style="background:#0e101a; border:1px solid #262b45; border-radius:20px; padding:28px 24px; width:100%; max-width:390px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,0.8);">
+      <h2 style="font-size:20px; font-weight:600; color:#fff; margin-bottom:8px;">Are you sure you want to switch to Services?</h2>
+      <p style="font-size:12px; color:#94a3b8; margin-bottom:22px;">Powered by glideyyy’s Services</p>
+      <div style="display:flex; gap:10px;">
+        <button type="button" onclick="document.getElementById('servicesModal').style.display='none'" style="flex:1; background:transparent; border:1px solid #262b45; color:#94a3b8; padding:11px; border-radius:11px; font-size:14px; cursor:pointer;">Cancel</button>
+        <a href="https://julene-subestuarine-clementina.ngrok-free.dev/" target="_blank" onclick="document.getElementById('servicesModal').style.display='none'" style="flex:1; background:#5b62e0; color:#fff; padding:11px; border-radius:11px; font-size:14px; font-weight:600; text-decoration:none; display:flex; align-items:center; justify-content:center;">Continue</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

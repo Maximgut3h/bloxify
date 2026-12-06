@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bloxify — Profile</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body {
+      background-color: #030306;
+      background-image: radial-gradient(circle at 50% 45%, rgba(92, 98, 224, 0.16) 0%, #030306 70%);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 50px;
+    }
+    .wrapper { width: 100%; max-width: 440px; }
+    .btn-back { display: inline-flex; align-items: center; gap: 6px; background: #0d0f18; border: 1px solid #22263d; color: #e2e8f0; text-decoration: none; font-size: 14px; padding: 8px 16px; border-radius: 10px; margin-bottom: 16px; }
+    .btn-back:hover { border-color: #5b62e0; background-color: rgba(91, 98, 224, 0.15); }
+    .profile-container { background: #090b12; border: 1px solid #1e2238; border-radius: 22px; padding: 24px 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.7), 0 0 35px rgba(91,98,224,0.12); }
+    .profile-header { display: flex; align-items: center; gap: 18px; margin-bottom: 22px; }
+    .avatar-large { width: 68px; height: 68px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #4f46e5); border: 2px solid #5b62e0; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 600; overflow: hidden; flex-shrink: 0; }
+    .avatar-large img { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .user-titles h1 { font-size: 24px; font-weight: 600; margin-bottom: 3px; }
+    .user-titles p { font-size: 14px; color: #94a3b8; }
+.name-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .admin-badge {
+      display: none;
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.2), rgba(234, 179, 8, 0.12));
+      border: 1px solid #eab308;
+      color: #facc15;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.28);
+      text-transform: uppercase;
+    }
+    .inner-card { background: #0d1019; border: 1px solid #1e2338; border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+    .info-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+    .race-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+    .race-label { font-size: 15px; font-weight: 600; }
+    .race-pill { background: rgba(91, 98, 224, 0.16); border: 1px solid #5b62e0; color: #a5b4fc; padding: 4px 14px; border-radius: 999px; font-size: 13px; font-weight: 500; }
+    .action-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+    .btn-small { background: rgba(91, 98, 224, 0.14); border: 1px solid #3f468a; color: #e2e8f0; padding: 6px 14px; border-radius: 10px; font-size: 13px; cursor: pointer; text-decoration: none; }
+    .btn-small:hover { background: #5b62e0; border-color: #5b62e0; color: #fff; }
+    .btn-edit { background: #131724; border: 1px solid #282e47; }
+    .about-title { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+    .about-text { font-size: 14px; color: #94a3b8; line-height: 1.5; }
+    .trust-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .trust-title { font-size: 16px; font-weight: 600; }
+    .trust-percent { font-size: 26px; font-weight: 600; color: #6366f1; }
+    .progress-bg { width: 100%; height: 8px; background: #1c2033; border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
+    .progress-fill { height: 100%; width: 50%; background: linear-gradient(90deg, #5b62e0, #7c82f8); transition: width 0.3s; }
+    .trust-stats { display: flex; justify-content: space-between; font-size: 13px; font-weight: 500; }
+    .stat-vouch { color: #4ade80; }
+    .stat-report { color: #f87171; }
+    .btn-vouch, .btn-report { width: 100%; border: none; border-radius: 12px; padding: 15px; font-size: 15px; font-weight: 600; color: #fff; cursor: pointer; }
+    .btn-vouch { background-color: #22c55e; margin-bottom: 12px; }
+    .btn-report { background-color: #ef4444; }
+    .btn-vouch:hover, .btn-report:hover { opacity: 0.9; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(3,3,6,0.85); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 99; }
+    .modal-backdrop.active { display: flex; }
+    .modal-box { background: #0e101a; border: 1px solid #22263d; border-radius: 18px; padding: 24px; width: 100%; max-width: 380px; max-height: 90vh; overflow-y: auto; }
+    .modal-box h2 { font-size: 19px; margin-bottom: 14px; }
+    .field-label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 5px; text-transform: uppercase; }
+    .modal-box input, .modal-box select, .modal-box textarea { width: 100%; background: #07080e; border: 1px solid #262b45; border-radius: 10px; padding: 10px 12px; color: #fff; font-size: 14px; margin-bottom: 12px; outline: none; }
+    .modal-actions { display: flex; gap: 10px; }
+    .btn-save { flex: 1; background: #5b62e0; border: none; color: #fff; padding: 12px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+    .btn-cancel { flex: 1; background: transparent; border: 1px solid #262b45; color: #94a3b8; padding: 12px; border-radius: 10px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <a href="dashboard.html" class="btn-back">&larr; Back</a>
+    <div class="profile-container">
+      <div class="profile-header">
+        <div class="avatar-large" id="profileAvatar">
+          <span id="avatarLetter">M</span>
+          <img id="avatarImg" alt="Avatar" />
+        </div>
+        <div class="user-titles">
+          <div class="name-row">
+            <h1 id="displayName">Maxim</h1>
+            <span class="admin-badge" id="adminBadge">★ ADMIN</span>
+          </div>
+          <p id="handleName">@Maximgut3h</p>
+        </div>
+        </div>
+      </div>
+      <div class="inner-card">
+        <div class="info-top">
+          <div class="race-row">
+            <span class="race-label">Race:</span>
+            <span class="race-pill" id="raceBadge">Human V1</span>
+          </div>
+          <div class="action-stack">
+            <a href="most-played.html" class="btn-small">Most played</a>
+            <button type="button" class="btn-small btn-edit" id="editBtn">Edit</button>
+          </div>
+        </div>
+        <div class="about-title">About me</div>
+        <p class="about-text" id="aboutText">Write something about yourself...</p>
+      </div>
+      <div class="inner-card">
+        <div class="trust-header">
+          <span class="trust-title">Trust</span>
+          <span class="trust-percent" id="trustPercent">50%</span>
+        </div>
+        <div class="progress-bg">
+          <div class="progress-fill" id="trustBar"></div>
+        </div>
+        <div class="trust-stats">
+          <span class="stat-vouch" id="vouchCount">1 Vouch</span>
+          <span class="stat-report" id="reportCount">1 Report</span>
+        </div>
+      </div>
+      <button type="button" class="btn-vouch" id="vouchBtn">Vouch</button>
+      <button type="button" class="btn-report" id="reportBtn">Report</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal-box">
+      <h2>Edit Profile</h2>
+      <label class="field-label">Roblox Username</label>
+      <input type="text" id="inputUsername" />
+      <label class="field-label">Display Name</label>
+      <input type="text" id="inputDisplay" />
+      <label class="field-label">Race & Awakening (V1–V4)</label>
+      <select id="inputRace">
+        <optgroup label="Human">
+          <option value="Human V1">Human V1</option>
+          <option value="Human V2">Human V2</option>
+          <option value="Human V3">Human V3</option>
+          <option value="Human V4">Human V4</option>
+        </optgroup>
+        <optgroup label="Shark">
+          <option value="Shark V1">Shark V1</option>
+          <option value="Shark V2">Shark V2</option>
+          <option value="Shark V3">Shark V3</option>
+          <option value="Shark V4">Shark V4</option>
+        </optgroup>
+        <optgroup label="Angel">
+          <option value="Angel V1">Angel V1</option>
+          <option value="Angel V2">Angel V2</option>
+          <option value="Angel V3">Angel V3</option>
+          <option value="Angel V4">Angel V4</option>
+        </optgroup>
+        <optgroup label="Cyborg">
+          <option value="Cyborg V1">Cyborg V1</option>
+          <option value="Cyborg V2">Cyborg V2</option>
+          <option value="Cyborg V3">Cyborg V3</option>
+          <option value="Cyborg V4">Cyborg V4</option>
+        </optgroup>
+        <optgroup label="Ghoul">
+          <option value="Ghoul V1">Ghoul V1</option>
+          <option value="Ghoul V2">Ghoul V2</option>
+          <option value="Ghoul V3">Ghoul V3</option>
+          <option value="Ghoul V4">Ghoul V4</option>
+        </optgroup>
+        <optgroup label="Mink">
+          <option value="Mink V1">Mink V1</option>
+          <option value="Mink V2">Mink V2</option>
+          <option value="Mink V3">Mink V3</option>
+          <option value="Mink V4">Mink V4</option>
+        </optgroup>
+        <optgroup label="Draco">
+          <option value="Draco V1">Draco V1</option>
+          <option value="Draco V2">Draco V2</option>
+          <option value="Draco V3">Draco V3</option>
+          <option value="Draco V4">Draco V4</option>
+        </optgroup>
+      </select>
+      <label class="field-label">Custom Profile Picture (Optional)</label>
+      <input type="file" id="inputFile" accept="image/*" />
+      <label class="field-label">About me</label>
+      <textarea id="inputAbout" rows="2"></textarea>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" id="cancelBtn">Cancel</button>
+        <button type="button" class="btn-save" id="saveBtn">Save</button>
+      </div>
+    </div>
+  </div>
+ <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const myUsername = localStorage.getItem("bloxify_username") || "Maximgut3h";
+    const viewedUser = urlParams.get("user") || myUsername;
+    const isOwnProfile = viewedUser.toLowerCase() === myUsername.toLowerCase();
+
+    const storageKeyVouch = "bloxify_vouches_" + viewedUser.toLowerCase();
+    const storageKeyReport = "bloxify_reports_" + viewedUser.toLowerCase();
+    const cooldownKey = "bloxify_voted_" + myUsername.toLowerCase() + "_on_" + viewedUser.toLowerCase();
+
+    let vouches = parseInt(localStorage.getItem(storageKeyVouch) || "0");
+    let reports = parseInt(localStorage.getItem(storageKeyReport) || "0");
+
+    function showAvatar(url) {
+      const img = document.getElementById("avatarImg");
+      const letter = document.getElementById("avatarLetter");
+      img.src = url;
+      img.onload = function() { img.style.display = "block"; letter.style.display = "none"; };
+    }
+
+    async function fetchRobloxAvatar(username) {
+      try {
+        const res = await fetch("https://roproxy.com", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ usernames: [username], excludeBannedUsers: true })
+        });
+        const data = await res.json();
+        if (data.data && data.data[0]) {
+          const tRes = await fetch("https://roproxy.com" + data.data[0].id + "&size=150x150&format=Png");
+          const tData = await tRes.json();
+          if (tData.data && tData.data[0] && tData.data[0].imageUrl) {
+            if (isOwnProfile) localStorage.setItem("bloxify_avatar_url", tData.data[0].imageUrl);
+            showAvatar(tData.data[0].imageUrl);
+          }
+        }
+      } catch (e) {}
+    }
+
+    function checkCooldown() {
+      const lastVote = parseInt(localStorage.getItem(cooldownKey) || "0");
+      const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+      const remaining = sevenDaysMs - (Date.now() - lastVote);
+
+      const vBtn = document.getElementById("vouchBtn");
+      const rBtn = document.getElementById("reportBtn");
+
+      if (isOwnProfile) {
+        // Eigenes Profil: Vouch & Report komplett ausblenden!
+        vBtn.style.display = "none";
+        rBtn.style.display = "none";
+        document.getElementById("editBtn").style.display = "inline-block";
+        return;
+      }
+
+      // Fremdes Profil: Edit ausblenden, Vouch/Report anzeigen
+      document.getElementById("editBtn").style.display = "none";
+      vBtn.style.display = "block";
+      rBtn.style.display = "block";
+
+      if (remaining > 0) {
+        const daysLeft = Math.ceil(remaining / (24 * 60 * 60 * 1000));
+        vBtn.disabled = true;
+        rBtn.disabled = true;
+        vBtn.style.opacity = "0.45";
+        rBtn.style.opacity = "0.45";
+        vBtn.style.cursor = "not-allowed";
+        rBtn.style.cursor = "not-allowed";
+        vBtn.textContent = "Cooldown (" + daysLeft + "d left)";
+        rBtn.textContent = "Already rated this week";
+      }
+    }
+
+    function loadProfile() {
+      const disp = isOwnProfile ? (localStorage.getItem("bloxify_display") || viewedUser) : viewedUser;
+      const race = isOwnProfile ? (localStorage.getItem("bloxify_race") || "Human V1") : "Shark V4";
+      const about = isOwnProfile ? (localStorage.getItem("bloxify_about") || "Write something about yourself...") : "Bloxify Community Player";
+      const custom = isOwnProfile ? localStorage.getItem("bloxify_custom_avatar") : null;
+      const cached = isOwnProfile ? localStorage.getItem("bloxify_avatar_url") : null;
+
+      document.getElementById("handleName").textContent = "@" + viewedUser;
+const admins = ["maximgut3h", "raphael_roblox8228"];
+      const badge = document.getElementById("adminBadge");
+      if (badge) {
+        badge.style.display = admins.includes(viewedUser.toLowerCase()) ? "inline-block" : "none";
+      }
+      document.getElementById("displayName").textContent = disp;
+      document.getElementById("avatarLetter").textContent = disp.charAt(0).toUpperCase();
+      document.getElementById("raceBadge").textContent = race;
+      document.getElementById("aboutText").textContent = about;
+
+      const total = vouches + reports;
+      const pct = total === 0 ? 50 : Math.round((vouches / total) * 100);
+      document.getElementById("trustPercent").textContent = pct + "%";
+      document.getElementById("trustBar").style.width = pct + "%";
+      document.getElementById("vouchCount").textContent = vouches + (vouches === 1 ? " Vouch" : " Vouches");
+      document.getElementById("reportCount").textContent = reports + (reports === 1 ? " Report" : " Reports");
+
+      if (custom) showAvatar(custom);
+      else { if (cached) showAvatar(cached); fetchRobloxAvatar(viewedUser); }
+
+      checkCooldown();
+    }
+
+    document.getElementById("editBtn").addEventListener("click", function() {
+      document.getElementById("inputUsername").value = myUsername;
+      document.getElementById("inputDisplay").value = document.getElementById("displayName").textContent;
+      document.getElementById("inputRace").value = document.getElementById("raceBadge").textContent;
+      const ab = document.getElementById("aboutText").textContent;
+      document.getElementById("inputAbout").value = ab === "Write something about yourself..." ? "" : ab;
+      document.getElementById("editModal").classList.add("active");
+    });
+
+    document.getElementById("cancelBtn").addEventListener("click", function() {
+      document.getElementById("editModal").classList.remove("active");
+    });
+
+    document.getElementById("saveBtn").addEventListener("click", function() {
+      const u = document.getElementById("inputUsername").value.trim() || "Maximgut3h";
+      const d = document.getElementById("inputDisplay").value.trim() || "Maxim";
+      const r = document.getElementById("inputRace").value;
+      const a = document.getElementById("inputAbout").value.trim() || "Write something about yourself...";
+      const f = document.getElementById("inputFile").files[0];
+
+      if (localStorage.getItem("bloxify_username") !== u) {
+        localStorage.removeItem("bloxify_avatar_url");
+        localStorage.removeItem("bloxify_custom_avatar");
+      }
+      localStorage.setItem("bloxify_username", u);
+      localStorage.setItem("bloxify_display", d);
+      localStorage.setItem("bloxify_race", r);
+      localStorage.setItem("bloxify_about", a);
+
+      if (f) {
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          localStorage.setItem("bloxify_custom_avatar", ev.target.result);
+          location.reload();
+        };
+        reader.readAsDataURL(f);
+      } else {
+        location.reload();
+      }
+    });
+
+    document.getElementById("vouchBtn").addEventListener("click", function() {
+      if (isOwnProfile) return;
+      vouches++;
+      localStorage.setItem(storageKeyVouch, vouches);
+      localStorage.setItem(cooldownKey, Date.now().toString());
+      loadProfile();
+    });
+
+    document.getElementById("reportBtn").addEventListener("click", function() {
+      if (isOwnProfile) return;
+      reports++;
+      localStorage.setItem(storageKeyReport, reports);
+      localStorage.setItem(cooldownKey, Date.now().toString());
+      loadProfile();
+    });
+
+    loadProfile();
+  </script>
+<script src="services-popup.js"></script>
+</body>
+</html>

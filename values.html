@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bloxify — Values & Trade Calculator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background-color: #030306; background-image: radial-gradient(circle at 50% 18%, rgba(92, 98, 224, 0.16) 0%, #030306 72%); color: #fff; min-height: 100vh; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; padding: 20px 36px; }
+    .logo { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 700; text-decoration: none; color: #fff; }
+    .logo-bar { width: 4px; height: 24px; background-color: #5b62e0; border-radius: 999px; }
+    .profile-pill { display: flex; align-items: center; gap: 12px; background: #0c0e17; border: 1px solid #22263d; border-radius: 999px; padding: 6px 18px 6px 8px; text-decoration: none; color: #fff; transition: 0.2s; }
+    .profile-pill:hover { border-color: #5b62e0; box-shadow: 0 0 20px rgba(91, 98, 224, 0.25); }
+    .avatar-circle { width: 32px; height: 32px; border-radius: 50%; background-color: #5b62e0; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
+    .username-text { font-size: 14px; font-weight: 500; color: #e2e8f0; }
+    .nav-bar { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 14px; padding: 10px 20px 24px; }
+    .nav-item { text-decoration: none; color: #cbd5e1; font-size: 15px; font-weight: 500; padding: 10px 22px; border-radius: 10px; transition: 0.2s; }
+    .nav-item:hover { background-color: rgba(91, 98, 224, 0.22); color: #a5b4fc; }
+    .nav-item.active { background-color: #5b62e0; color: #fff; font-weight: 600; box-shadow: 0 6px 20px rgba(91, 98, 224, 0.35); }
+    .container { max-width: 1120px; margin: 0 auto; padding: 6px 20px 60px; }
+
+    /* Trade Calculator */
+    .calc-box { background: #090b12; border: 1px solid #1e2238; border-radius: 22px; padding: 24px; margin-bottom: 26px; box-shadow: 0 18px 45px rgba(0,0,0,0.65); }
+    .calc-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+    .calc-title { font-size: 20px; font-weight: 600; }
+    .verdict-badge { padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #131726; border: 1px solid #2b3152; color: #94a3b8; }
+    .verdict-win { background: rgba(34,197,94,0.16); border-color: #22c55e; color: #4ade80; }
+    .verdict-fair { background: rgba(91,98,224,0.18); border-color: #5b62e0; color: #a5b4fc; }
+    .verdict-lose { background: rgba(239,68,68,0.16); border-color: #ef4444; color: #f87171; }
+
+    .trade-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .side-card { background: #0d1019; border: 1px solid #1e2338; border-radius: 16px; padding: 16px; }
+    .side-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .side-label { font-size: 14px; font-weight: 600; color: #cbd5e1; }
+    .side-total { font-size: 18px; font-weight: 700; color: #818cf8; }
+    .slots-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .trade-slot { aspect-ratio: 1; background: #07080e; border: 1px dashed #2c3354; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; padding: 6px; text-align: center; transition: 0.2s; position: relative; }
+    .trade-slot:hover { border-color: #5b62e0; background: rgba(91,98,224,0.1); }
+    .trade-slot.filled { border-style: solid; border-color: #3f468a; background: #121626; }
+    .slot-plus { font-size: 22px; color: #5b62e0; font-weight: 600; }
+    .slot-icon { font-size: 22px; margin-bottom: 2px; }
+    .slot-name { font-size: 10px; font-weight: 600; color: #fff; line-height: 1.1; }
+    .slot-val { font-size: 9px; color: #a5b4fc; margin-top: 2px; }
+
+    /* Controls & Values Grid */
+    .controls-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; align-items: center; }
+    .search-input { flex: 1; min-width: 220px; background: #0d1019; border: 1px solid #262b45; border-radius: 12px; padding: 12px 16px; color: #fff; font-size: 14px; outline: none; }
+    .search-input:focus { border-color: #5b62e0; }
+    .mode-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .mode-btn { background: #0d1019; border: 1px solid #22263d; color: #cbd5e1; padding: 10px 16px; border-radius: 11px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .mode-btn.active { background: #5b62e0; border-color: #5b62e0; color: #fff; }
+
+    .values-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 14px; }
+    .val-card { background: #0a0c14; border: 1px solid #1e2338; border-radius: 16px; padding: 16px; transition: 0.2s; }
+    .val-card:hover { border-color: #5b62e0; transform: translateY(-2px); }
+    .vc-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .vc-icon { width: 46px; height: 46px; border-radius: 12px; background: #131726; border: 1px solid #28304d; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+    .vc-name { font-size: 15px; font-weight: 600; }
+    .vc-sub { font-size: 11px; color: #94a3b8; }
+    .vc-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+    .vc-label { color: #94a3b8; }
+    .vc-num { font-weight: 700; color: #818cf8; }
+    .vc-demand { font-weight: 600; color: #4ade80; }
+    .vc-actions { display: flex; gap: 6px; margin-top: 12px; }
+    .btn-add-side { flex: 1; background: rgba(91,98,224,0.16); border: 1px solid #3f468a; color: #cbd5e1; padding: 7px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .btn-add-side:hover { background: #5b62e0; color: #fff; }
+
+    @media (max-width: 760px) { .trade-sides { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <header class="top-bar">
+    <a href="dashboard.html" class="logo"><span class="logo-bar"></span><span>Bloxify</span></a>
+    <a href="profile.html" class="profile-pill" title="Open Profile">
+      <div class="avatar-circle" id="avatarLetter">G</div>
+      <span class="username-text" id="displayUsername">Guest</span>
+    </a>
+  </header>
+
+  <nav class="nav-bar">
+    <a href="dashboard.html" class="nav-item">Home</a>
+    <a href="matchmaking.html" class="nav-item">Matchmaking</a>
+    <a href="values.html" class="nav-item active">Values</a>
+    <a href="index.html" class="nav-item">Index</a>
+    <a href="stock.html" class="nav-item">Stock</a>
+  </nav>
+
+  <main class="container">
+    <!-- INTERACTIVE TRADE CALCULATOR -->
+    <section class="calc-box">
+      <div class="calc-header">
+        <div class="calc-title">Trade Calculator</div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <span class="verdict-badge" id="tradeVerdict">Add items to calculate</span>
+          <button type="button" onclick="resetTrade()" style="background:#131726; border:1px solid #2b3152; color:#94a3b8; padding:6px 12px; border-radius:9px; font-size:12px; cursor:pointer;">Reset</button>
+        </div>
+      </div>
+
+      <div class="trade-sides">
+        <div class="side-card">
+          <div class="side-top">
+            <span class="side-label">Your Offer (You)</span>
+            <span class="side-total" id="youTotal">0</span>
+          </div>
+          <div class="slots-grid" id="youSlots"></div>
+          <div style="font-size:12px; color:#64748b; margin-top:10px;">In-Game Beli Value: <span id="youBeli" style="color:#facc15;">$0</span></div>
+        </div>
+
+        <div class="side-card">
+          <div class="side-top">
+            <span class="side-label">Their Offer (Them)</span>
+            <span class="side-total" id="themTotal">0</span>
+          </div>
+          <div class="slots-grid" id="themSlots"></div>
+          <div style="font-size:12px; color:#64748b; margin-top:10px;">In-Game Beli Value: <span id="themBeli" style="color:#facc15;">$0</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FILTER & SEARCH -->
+    <div class="controls-row">
+      <input type="text" id="valSearch" class="search-input" placeholder="Search fruits, gamepasses, skins..." />
+      <div class="mode-tabs" id="modeTabs">
+        <button type="button" class="mode-btn active" data-mode="Physical">Physical Fruits</button>
+        <button type="button" class="mode-btn" data-mode="Permanent">Permanent Fruits</button>
+        <button type="button" class="mode-btn" data-mode="Gamepasses">Gamepasses</button>
+        <button type="button" class="mode-btn" data-mode="Skins">Skins</button>
+      </div>
+      <button type="button" id="adminValBtn" onclick="openAdminValModal()" style="display:none; background:#eab308; border:none; color:#030306; padding:10px 15px; border-radius:11px; font-size:13px; font-weight:700; cursor:pointer;">★ Edit Values</button>
+    </div>
+
+    <div class="values-grid" id="valuesGrid"></div>
+  </main>
+
+  <!-- ITEM PICKER MODAL FOR CALCULATOR -->
+  <div id="pickerModal" style="display:none; position:fixed; inset:0; background:rgba(3,3,6,0.85); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:20px; z-index:99;">
+    <div style="background:#0e101a; border:1px solid #262b45; border-radius:20px; padding:22px; width:100%; max-width:440px; max-height:80vh; display:flex; flex-direction:column;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="font-size:18px;">Select Item for Trade</h3>
+        <button type="button" onclick="closePicker()" style="background:transparent; border:none; color:#94a3b8; font-size:20px; cursor:pointer;">&times;</button>
+      </div>
+      <input type="text" id="pickerSearch" class="search-input" placeholder="Type fruit, perm or gamepass name..." style="margin-bottom:12px;" />
+      <div id="pickerList" style="overflow-y:auto; display:flex; flex-direction:column; gap:8px; max-height:360px;"></div>
+    </div>
+  </div>
+
+  <!-- ADMIN VALUE EDITOR MODAL -->
+  <div id="adminValModal" style="display:none; position:fixed; inset:0; background:rgba(3,3,6,0.85); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:20px; z-index:99;">
+    <div style="background:#0e101a; border:1px solid #eab308; border-radius:20px; padding:22px; width:100%; max-width:420px;">
+      <h3 style="font-size:18px; color:#facc15; margin-bottom:10px;">★ Admin Value Editor</h3>
+      <p style="font-size:13px; color:#94a3b8; margin-bottom:14px;">Select an item and update its trading value:</p>
+      <select id="adminItemSelect" style="width:100%; background:#07080e; border:1px solid #262b45; border-radius:10px; padding:10px; color:#fff; margin-bottom:12px;"></select>
+      <input type="number" id="adminNewValue" placeholder="New Value (e.g. 150000000)" style="width:100%; background:#07080e; border:1px solid #262b45; border-radius:10px; padding:10px; color:#fff; margin-bottom:14px;" />
+      <div style="display:flex; gap:10px;">
+        <button type="button" onclick="document.getElementById('adminValModal').style.display='none'" style="flex:1; background:transparent; border:1px solid #262b45; color:#94a3b8; padding:10px; border-radius:10px; cursor:pointer;">Cancel</button>
+        <button type="button" onclick="saveAdminValue()" style="flex:1; background:#5b62e0; border:none; color:#fff; padding:10px; border-radius:10px; font-weight:600; cursor:pointer;">Save Value</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const urlUser = new URLSearchParams(window.location.search).get("user");
+    if (urlUser) localStorage.setItem("bloxify_username", urlUser);
+    const savedName = localStorage.getItem("bloxify_username") || "Guest";
+    document.getElementById("displayUsername").textContent = savedName;
+    document.getElementById("avatarLetter").textContent = savedName.charAt(0).toUpperCase();
+
+    const admins = ["maximgut3h", "raphael_roblox8228"];
+    if (admins.includes(savedName.toLowerCase())) {
+      const btn = document.getElementById("adminValBtn");
+      if (btn) btn.style.display = "inline-block";
+    }
+
+    const defaultValues = [
+      // PHYSICAL FRUITS
+      { id: "dragon_w", name: "Dragon (West)", cat: "Physical", value: 420000000, beli: 15000000, demand: "10/10", icon: "🐲" },
+      { id: "dragon_e", name: "Dragon (East)", cat: "Physical", value: 380000000, beli: 15000000, demand: "10/10", icon: "🐉" },
+      { id: "kitsune", name: "Kitsune", cat: "Physical", value: 185000000, beli: 8000000, demand: "10/10", icon: "🦊" },
+      { id: "yeti", name: "Yeti", cat: "Physical", value: 135000000, beli: 5000000, demand: "9/10", icon: "❄️" },
+      { id: "tiger", name: "Tiger", cat: "Physical", value: 120000000, beli: 5000000, demand: "9/10", icon: "🐯" },
+      { id: "magnet", name: "Magnet", cat: "Physical", value: 95000000, beli: 6000000, demand: "9/10", icon: "🧲" },
+      { id: "gas", name: "Gas", cat: "Physical", value: 85000000, beli: 3200000, demand: "8/10", icon: "☁️" },
+      { id: "dough", name: "Dough", cat: "Physical", value: 30000000, beli: 2800000, demand: "10/10", icon: "🍩" },
+      { id: "trex", name: "T-Rex", cat: "Physical", value: 20000000, beli: 2700000, demand: "8/10", icon: "🦖" },
+      { id: "control", name: "Control", cat: "Physical", value: 18000000, beli: 3200000, demand: "8/10", icon: "🔵" },
+      { id: "spirit", name: "Spirit", cat: "Physical", value: 11000000, beli: 3400000, demand: "7/10", icon: "🔮" },
+      { id: "mammoth", name: "Mammoth", cat: "Physical", value: 10000000, beli: 2700000, demand: "7/10", icon: "🦣" },
+      { id: "venom", name: "Venom", cat: "Physical", value: 9000000, beli: 3000000, demand: "7/10", icon: "🐍" },
+      { id: "buddha", name: "Buddha", cat: "Physical", value: 11000000, beli: 1200000, demand: "10/10", icon: "🟡" },
+      { id: "portal", name: "Portal", cat: "Physical", value: 11000000, beli: 1900000, demand: "10/10", icon: "🌀" },
+      { id: "rumble", name: "Rumble", cat: "Physical", value: 8000000, beli: 2100000, demand: "8/10", icon: "⚡" },
+      { id: "shadow", name: "Shadow", cat: "Physical", value: 6500000, beli: 2900000, demand: "6/10", icon: "🦇" },
+      { id: "blizzard", name: "Blizzard", cat: "Physical", value: 5000000, beli: 2400000, demand: "6/10", icon: "🌨️" },
+      { id: "gravity", name: "Gravity", cat: "Physical", value: 4500000, beli: 2500000, demand: "6/10", icon: "🪐" },
+      { id: "sound", name: "Sound", cat: "Physical", value: 3000000, beli: 1700000, demand: "6/10", icon: "🎵" },
+      { id: "phoenix", name: "Phoenix", cat: "Physical", value: 2500000, beli: 1800000, demand: "5/10", icon: "🐦‍🔥" },
+      { id: "pain", name: "Pain", cat: "Physical", value: 2000000, beli: 2300000, demand: "5/10", icon: "🐾" },
+      { id: "love", name: "Love", cat: "Physical", value: 1500000, beli: 1300000, demand: "5/10", icon: "💗" },
+      { id: "spider", name: "Spider", cat: "Physical", value: 1500000, beli: 1500000, demand: "5/10", icon: "🕸️" },
+      { id: "quake", name: "Quake", cat: "Physical", value: 1000000, beli: 1000000, demand: "4/10", icon: "🌊" },
+      { id: "magma", name: "Magma", cat: "Physical", value: 1150000, beli: 960000, demand: "7/10", icon: "🌋" },
+      { id: "light", name: "Light", cat: "Physical", value: 800000, beli: 650000, demand: "6/10", icon: "✨" },
+      { id: "ice", name: "Ice", cat: "Physical", value: 550000, beli: 350000, demand: "5/10", icon: "❄️" },
+      { id: "blade", name: "Blade", cat: "Physical", value: 50000, beli: 30000, demand: "3/10", icon: "⚔️" },
+       { id: "ghost", name: "Ghost", cat: "Physical", value: 800000, beli: 940000, demand: "5/10", icon: "👻" },
+      { id: "creation", name: "Creation", cat: "Physical", value: 750000, beli: 800000, demand: "5/10", icon: "🧱" },
+      { id: "rubber", name: "Rubber", cat: "Physical", value: 700000, beli: 750000, demand: "5/10", icon: "🎈" },
+      { id: "diamond", name: "Diamond", cat: "Physical", value: 500000, beli: 600000, demand: "4/10", icon: "💎" },
+      { id: "dark", name: "Dark", cat: "Physical", value: 450000, beli: 500000, demand: "6/10", icon: "🌑" },
+      { id: "sand", name: "Sand", cat: "Physical", value: 400000, beli: 420000, demand: "5/10", icon: "⏳" },
+      { id: "eagle", name: "Eagle", cat: "Physical", value: 300000, beli: 300000, demand: "5/10", icon: "🦅" },
+      { id: "flame", name: "Flame", cat: "Physical", value: 250000, beli: 250000, demand: "6/10", icon: "🔥" },
+      { id: "spike", name: "Spike", cat: "Physical", value: 180000, beli: 180000, demand: "2/10", icon: "🌵" },
+      { id: "smoke", name: "Smoke", cat: "Physical", value: 100000, beli: 100000, demand: "3/10", icon: "💨" },
+      { id: "bomb", name: "Bomb", cat: "Physical", value: 80000, beli: 80000, demand: "2/10", icon: "💣" },
+      { id: "spring", name: "Spring", cat: "Physical", value: 60000, beli: 60000, demand: "2/10", icon: "🦘" },
+      { id: "spin", name: "Spin", cat: "Physical", value: 7500, beli: 7500, demand: "1/10", icon: "🌀" },
+      { id: "rocket", name: "Rocket", cat: "Physical", value: 5000, beli: 5000, demand: "1/10", icon: "🚀" },
+      // PERMANENT FRUITS
+      { id: "perm_dragon", name: "Perm Dragon", cat: "Permanent", value: 1200000000, beli: 15000000, demand: "10/10", icon: "🐉" },
+      { id: "perm_kitsune", name: "Perm Kitsune", cat: "Permanent", value: 850000000, beli: 8000000, demand: "10/10", icon: "🦊" },
+      { id: "perm_magnet", name: "Perm Magnet", cat: "Permanent", value: 720000000, beli: 6000000, demand: "9/10", icon: "🧲" },
+      { id: "perm_yeti", name: "Perm Yeti", cat: "Permanent", value: 650000000, beli: 5000000, demand: "9/10", icon: "❄️" },
+      { id: "perm_tiger", name: "Perm Tiger", cat: "Permanent", value: 620000000, beli: 5000000, demand: "9/10", icon: "🐯" },
+      { id: "perm_gas", name: "Perm Gas", cat: "Permanent", value: 520000000, beli: 3200000, demand: "8/10", icon: "☁️" },
+      { id: "perm_dough", name: "Perm Dough", cat: "Permanent", value: 490000000, beli: 2800000, demand: "10/10", icon: "🍩" },
+      { id: "perm_portal", name: "Perm Portal", cat: "Permanent", value: 420000000, beli: 1900000, demand: "10/10", icon: "🌀" },
+      { id: "perm_buddha", name: "Perm Buddha", cat: "Permanent", value: 360000000, beli: 1200000, demand: "10/10", icon: "🟡" },
+      { id: "perm_magma", name: "Perm Magma", cat: "Permanent", value: 210000000, beli: 960000, demand: "8/10", icon: "🌋" },
+      { id: "perm_ice", name: "Perm Ice", cat: "Permanent", value: 130000000, beli: 350000, demand: "7/10", icon: "❄️" },
+      { id: "perm_rocket", name: "Perm Rocket", cat: "Permanent", value: 5000000, beli: 5000, demand: "4/10", icon: "🚀" },
+       { id: "perm_control", name: "Perm Control", cat: "Permanent", value: 460000000, beli: 3200000, demand: "8/10", icon: "🔵" },
+      { id: "perm_spirit", name: "Perm Spirit", cat: "Permanent", value: 440000000, beli: 3400000, demand: "8/10", icon: "🔮" },
+      { id: "perm_venom", name: "Perm Venom", cat: "Permanent", value: 410000000, beli: 3000000, demand: "7/10", icon: "🐍" },
+      { id: "perm_shadow", name: "Perm Shadow", cat: "Permanent", value: 390000000, beli: 2900000, demand: "7/10", icon: "🦇" },
+      { id: "perm_mammoth", name: "Perm Mammoth", cat: "Permanent", value: 380000000, beli: 2700000, demand: "7/10", icon: "🦣" },
+      { id: "perm_trex", name: "Perm T-Rex", cat: "Permanent", value: 400000000, beli: 2700000, demand: "8/10", icon: "🦖" },
+      { id: "perm_gravity", name: "Perm Gravity", cat: "Permanent", value: 350000000, beli: 2500000, demand: "6/10", icon: "🪐" },
+      { id: "perm_blizzard", name: "Perm Blizzard", cat: "Permanent", value: 330000000, beli: 2400000, demand: "7/10", icon: "🌨️" },
+      { id: "perm_pain", name: "Perm Pain", cat: "Permanent", value: 310000000, beli: 2300000, demand: "6/10", icon: "🐾" },
+      { id: "perm_rumble", name: "Perm Rumble", cat: "Permanent", value: 340000000, beli: 2100000, demand: "8/10", icon: "⚡" },
+      { id: "perm_phoenix", name: "Perm Phoenix", cat: "Permanent", value: 300000000, beli: 1800000, demand: "6/10", icon: "🐦‍🔥" },
+      { id: "perm_sound", name: "Perm Sound", cat: "Permanent", value: 280000000, beli: 1700000, demand: "6/10", icon: "🎵" },
+      { id: "perm_spider", name: "Perm Spider", cat: "Permanent", value: 260000000, beli: 1500000, demand: "5/10", icon: "🕸️" },
+      { id: "perm_love", name: "Perm Love", cat: "Permanent", value: 250000000, beli: 1300000, demand: "5/10", icon: "💗" },
+      { id: "perm_quake", name: "Perm Quake", cat: "Permanent", value: 230000000, beli: 1000000, demand: "5/10", icon: "🌊" },
+      { id: "perm_light", name: "Perm Light", cat: "Permanent", value: 190000000, beli: 650000, demand: "8/10", icon: "✨" },
+      { id: "perm_ghost", name: "Perm Ghost", cat: "Permanent", value: 175000000, beli: 940000, demand: "6/10", icon: "👻" },
+      { id: "perm_creation", name: "Perm Creation", cat: "Permanent", value: 165000000, beli: 800000, demand: "5/10", icon: "🧱" },
+      { id: "perm_rubber", name: "Perm Rubber", cat: "Permanent", value: 155000000, beli: 750000, demand: "5/10", icon: "🎈" },
+      { id: "perm_diamond", name: "Perm Diamond", cat: "Permanent", value: 140000000, beli: 600000, demand: "4/10", icon: "💎" },
+      { id: "perm_dark", name: "Perm Dark", cat: "Permanent", value: 135000000, beli: 500000, demand: "7/10", icon: "🌑" },
+      { id: "perm_sand", name: "Perm Sand", cat: "Permanent", value: 120000000, beli: 420000, demand: "5/10", icon: "⏳" },
+      { id: "perm_eagle", name: "Perm Eagle", cat: "Permanent", value: 105000000, beli: 300000, demand: "5/10", icon: "🦅" },
+      { id: "perm_flame", name: "Perm Flame", cat: "Permanent", value: 95000000, beli: 250000, demand: "7/10", icon: "🔥" },
+      { id: "perm_spike", name: "Perm Spike", cat: "Permanent", value: 65000000, beli: 180000, demand: "2/10", icon: "🌵" },
+      { id: "perm_smoke", name: "Perm Smoke", cat: "Permanent", value: 45000000, beli: 100000, demand: "3/10", icon: "💨" },
+      { id: "perm_bomb", name: "Perm Bomb", cat: "Permanent", value: 35000000, beli: 80000, demand: "2/10", icon: "💣" },
+      { id: "perm_spring", name: "Perm Spring", cat: "Permanent", value: 25000000, beli: 60000, demand: "2/10", icon: "🦘" },
+      { id: "perm_blade", name: "Perm Blade", cat: "Permanent", value: 15000000, beli: 30000, demand: "4/10", icon: "⚔️" },
+      { id: "perm_spin", name: "Perm Spin", cat: "Permanent", value: 10000000, beli: 7500, demand: "1/10", icon: "🌀" },
+      // GAMEPASSES
+      { id: "gp_notif", name: "Fruit Notifier", cat: "Gamepasses", value: 550000000, beli: 2700000, demand: "10/10", icon: "📡" },
+      { id: "gp_db", name: "Dark Blade", cat: "Gamepasses", value: 260000000, beli: 1200000, demand: "9/10", icon: "⚔️" },
+      { id: "gp_storage", name: "+1 Fruit Storage", cat: "Gamepasses", value: 90000000, beli: 400000, demand: "10/10", icon: "📦" },
+      { id: "gp_2xmoney", name: "2x Money", cat: "Gamepasses", value: 85000000, beli: 450000, demand: "9/10", icon: "💰" },
+      { id: "gp_2xmastery", name: "2x Mastery", cat: "Gamepasses", value: 85000000, beli: 450000, demand: "9/10", icon: "⚡" },
+      { id: "gp_2xdrops", name: "2x Boss Drops", cat: "Gamepasses", value: 55000000, beli: 350000, demand: "7/10", icon: "🎁" },
+      { id: "gp_boats", name: "Fast Boats", cat: "Gamepasses", value: 50000000, beli: 350000, demand: "7/10", icon: "🚤" },
+
+      // SKINS
+      { id: "skin_eclipse", name: "Eclipse (Dragon)", cat: "Skins", value: 600000000, beli: 5000000, demand: "10/10", icon: "🌑" },
+      { id: "skin_galaxy", name: "Empyrean Galaxy (Kitsune)", cat: "Skins", value: 320000000, beli: 4000000, demand: "9/10", icon: "🌌" },
+      { id: "skin_crimson", name: "Empyrean Crimson (Kitsune)", cat: "Skins", value: 290000000, beli: 4000000, demand: "9/10", icon: "🦊" },
+      { id: "skin_parrot", name: "Parrot (Eagle)", cat: "Skins", value: 45000000, beli: 1500000, demand: "7/10", icon: "🦜" }
+    ];
+    let customOverrides = JSON.parse(localStorage.getItem("bloxify_value_overrides") || "{}");
+    let items = defaultValues.map(it => customOverrides[it.id] ? { ...it, value: customOverrides[it.id] } : it);
+
+    let youOffer = [null, null, null, null];
+    let themOffer = [null, null, null, null];
+    let activeMode = "Physical";
+    let pickerTargetSide = "you";
+    let pickerTargetIndex = 0;
+
+    function formatShort(num) {
+      if (num >= 1000000000) return (num / 1000000000).toFixed(2).replace(/\.00$/, "") + "B";
+      if (num >= 1000000) return (num / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
+      if (num >= 1000) return (num / 1000).toFixed(0) + "K";
+      return num.toString();
+    }
+
+    function renderSlots() {
+      renderSideSlots("you", youOffer, "youSlots", "youTotal", "youBeli");
+      renderSideSlots("them", themOffer, "themSlots", "themTotal", "themBeli");
+      updateVerdict();
+    }
+
+    function renderSideSlots(side, arr, containerId, totalId, beliId) {
+      const box = document.getElementById(containerId);
+      box.innerHTML = "";
+      let sumVal = 0;
+      let sumBeli = 0;
+
+      arr.forEach((item, idx) => {
+        const slot = document.createElement("div");
+        if (item) {
+          sumVal += item.value;
+          sumBeli += item.beli;
+          slot.className = "trade-slot filled";
+          slot.title = "Click to remove";
+          slot.innerHTML = `<div class="slot-icon">${item.icon}</div><div class="slot-name">${item.name}</div><div class="slot-val">${formatShort(item.value)}</div>`;
+          slot.onclick = () => {
+            arr[idx] = null;
+            renderSlots();
+          };
+        } else {
+          slot.className = "trade-slot";
+          slot.innerHTML = `<span class="slot-plus">+</span>`;
+          slot.onclick = () => openPicker(side, idx);
+        }
+        box.appendChild(slot);
+      });
+
+      document.getElementById(totalId).textContent = formatShort(sumVal);
+      document.getElementById(beliId).textContent = "$" + sumBeli.toLocaleString("en-US");
+    }
+
+    function updateVerdict() {
+      const ySum = youOffer.reduce((acc, it) => acc + (it ? it.value : 0), 0);
+      const tSum = themOffer.reduce((acc, it) => acc + (it ? it.value : 0), 0);
+      const badge = document.getElementById("tradeVerdict");
+      badge.className = "verdict-badge";
+
+      if (ySum === 0 && tSum === 0) {
+        badge.textContent = "Add items to calculate";
+        return;
+      }
+      const diff = tSum - ySum;
+      const ratio = ySum === 0 ? 2 : tSum / ySum;
+
+      if (ratio >= 1.1) {
+        badge.classList.add("verdict-win");
+        badge.textContent = "WIN (+" + formatShort(diff) + ")";
+      } else if (ratio <= 0.9) {
+        badge.classList.add("verdict-lose");
+        badge.textContent = "LOSE (" + formatShort(diff) + ")";
+      } else {
+        badge.classList.add("verdict-fair");
+        badge.textContent = "FAIR TRADE";
+      }
+    }
+
+    function resetTrade() {
+      youOffer = [null, null, null, null];
+      themOffer = [null, null, null, null];
+      renderSlots();
+    }
+
+    function addQuickToSide(side, item) {
+      const target = side === "you" ? youOffer : themOffer;
+      const freeIdx = target.findIndex(x => x === null);
+      if (freeIdx === -1) {
+        alert("All 4 slots on that side are full!");
+        return;
+      }
+      target[freeIdx] = item;
+      renderSlots();
+    }
+
+    function openPicker(side, idx) {
+      pickerTargetSide = side;
+      pickerTargetIndex = idx;
+      document.getElementById("pickerSearch").value = "";
+      renderPickerList();
+      document.getElementById("pickerModal").style.display = "flex";
+    }
+
+    function closePicker() {
+      document.getElementById("pickerModal").style.display = "none";
+    }
+
+    function renderPickerList() {
+      const q = document.getElementById("pickerSearch").value.toLowerCase().trim();
+      const list = document.getElementById("pickerList");
+      list.innerHTML = "";
+      items.filter(it => it.name.toLowerCase().includes(q) || it.cat.toLowerCase().includes(q)).forEach(it => {
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex; justify-content:space-between; align-items:center; background:#131726; border:1px solid #262b45; padding:10px 12px; border-radius:10px; cursor:pointer;";
+        row.innerHTML = `<div style="display:flex; align-items:center; gap:10px;"><span style="font-size:20px;">${it.icon}</span><div><div style="font-size:14px; font-weight:600;">${it.name}</div><div style="font-size:11px; color:#94a3b8;">${it.cat}</div></div></div><div style="font-weight:700; color:#818cf8; font-size:13px;">${formatShort(it.value)}</div>`;
+        row.onclick = () => {
+          if (pickerTargetSide === "you") youOffer[pickerTargetIndex] = it;
+          else themOffer[pickerTargetIndex] = it;
+          closePicker();
+          renderSlots();
+        };
+        list.appendChild(row);
+      });
+    }
+
+    function renderValuesGrid() {
+      const q = document.getElementById("valSearch").value.toLowerCase().trim();
+      const grid = document.getElementById("valuesGrid");
+      grid.innerHTML = "";
+
+      items.filter(it => it.cat === activeMode && it.name.toLowerCase().includes(q)).forEach(it => {
+        const card = document.createElement("div");
+        card.className = "val-card";
+        card.innerHTML = `
+          <div class="vc-top">
+            <div class="vc-icon">${it.icon}</div>
+            <div>
+              <div class="vc-name">${it.name}</div>
+              <div class="vc-sub">${it.cat}</div>
+            </div>
+          </div>
+          <div class="vc-row"><span class="vc-label">Trade Value</span><span class="vc-num">${formatShort(it.value)}</span></div>
+          <div class="vc-row"><span class="vc-label">Demand</span><span class="vc-demand">${it.demand}</span></div>
+          <div class="vc-actions">
+            <button type="button" class="btn-add-side" data-side="you">+ You</button>
+            <button type="button" class="btn-add-side" data-side="them">+ Them</button>
+          </div>
+        `;
+        card.querySelector('[data-side="you"]').onclick = () => addQuickToSide("you", it);
+        card.querySelector('[data-side="them"]').onclick = () => addQuickToSide("them", it);
+        grid.appendChild(card);
+      });
+    }
+
+    function openAdminValModal() {
+      const sel = document.getElementById("adminItemSelect");
+      sel.innerHTML = items.map(it => `<option value="${it.id}">${it.name} (${it.cat}) — ${formatShort(it.value)}</option>`).join("");
+      document.getElementById("adminValModal").style.display = "flex";
+    }
+
+    function saveAdminValue() {
+      const id = document.getElementById("adminItemSelect").value;
+      const newVal = parseInt(document.getElementById("adminNewValue").value);
+      if (!newVal || newVal < 0) return;
+      customOverrides[id] = newVal;
+      localStorage.setItem("bloxify_value_overrides", JSON.stringify(customOverrides));
+      items = defaultValues.map(it => customOverrides[it.id] ? { ...it, value: customOverrides[it.id] } : it);
+      renderValuesGrid();
+      renderSlots();
+      document.getElementById("adminValModal").style.display = "none";
+    }
+
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeMode = btn.getAttribute("data-mode");
+        renderValuesGrid();
+      });
+    });
+
+    document.getElementById("valSearch").addEventListener("input", renderValuesGrid);
+    document.getElementById("pickerSearch").addEventListener("input", renderPickerList);
+
+    renderSlots();
+    renderValuesGrid();
+  </script>
+<div id="servicesModal" style="display:none; position:fixed; inset:0; background:rgba(3,3,6,0.85); backdrop-filter:blur(8px); align-items:center; justify-content:center; padding:20px; z-index:999;">
+    <div style="background:#0e101a; border:1px solid #262b45; border-radius:20px; padding:28px 24px; width:100%; max-width:390px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,0.8);">
+      <h2 style="font-size:20px; font-weight:600; color:#fff; margin-bottom:8px;">Are you sure you want to switch to Services?</h2>
+      <p style="font-size:12px; color:#94a3b8; margin-bottom:22px;">Powered by glideyyy’s Services</p>
+      <div style="display:flex; gap:10px;">
+        <button type="button" onclick="document.getElementById('servicesModal').style.display='none'" style="flex:1; background:transparent; border:1px solid #262b45; color:#94a3b8; padding:11px; border-radius:11px; font-size:14px; cursor:pointer;">Cancel</button>
+        <a href="https://julene-subestuarine-clementina.ngrok-free.dev/" target="_blank" onclick="document.getElementById('servicesModal').style.display='none'" style="flex:1; background:#5b62e0; color:#fff; padding:11px; border-radius:11px; font-size:14px; font-weight:600; text-decoration:none; display:flex; align-items:center; justify-content:center;">Continue</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
