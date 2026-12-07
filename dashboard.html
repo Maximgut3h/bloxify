@@ -15,7 +15,6 @@
       overflow-x: hidden;
     }
     
-    /* Top Header Bar */
     .top-bar { 
       display: flex; 
       align-items: center; 
@@ -33,16 +32,13 @@
     .logo { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 700; text-decoration: none; color: #fff; flex-shrink: 0; }
     .logo-bar { width: 4px; height: 22px; background-color: #5b62e0; border-radius: 999px; }
 
-    /* Navigation oben */
     .top-nav { display: flex; align-items: center; gap: 8px; justify-content: center; }
     .nav-item { text-decoration: none; color: #cbd5e1; font-size: 14px; font-weight: 500; padding: 8px 18px; border-radius: 10px; transition: 0.2s; white-space: nowrap; }
     .nav-item:hover { background-color: rgba(91, 98, 224, 0.2); color: #a5b4fc; }
     .nav-item.active { background-color: #5b62e0; color: #fff; font-weight: 600; box-shadow: 0 4px 15px rgba(91, 98, 224, 0.35); }
 
-    /* Rechte Seite: Live Badge + Profile */
     .right-cluster { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
 
-    /* Grüner Pulsierender Punkt + Counter Badge */
     .live-user-badge { 
       display: flex; 
       align-items: center; 
@@ -75,7 +71,6 @@
     .profile-pill { display: flex; align-items: center; gap: 10px; background: #0c0e17; border: 1px solid #22263d; border-radius: 999px; padding: 4px 14px 4px 6px; text-decoration: none; color: #fff; transition: 0.2s; }
     .profile-pill:hover { border-color: #5b62e0; box-shadow: 0 0 15px rgba(91, 98, 224, 0.25); }
     
-    /* Avatar Container */
     .avatar-circle { 
       width: 32px; 
       height: 32px; 
@@ -98,7 +93,6 @@
 
     .username-text { font-size: 14px; font-weight: 500; color: #e2e8f0; }
 
-    /* Main Container */
     .container { 
       display: flex;
       flex-direction: column;
@@ -113,7 +107,6 @@
     h1 { font-size: 52px; font-weight: 800; letter-spacing: -1px; margin-bottom: 20px; }
     .underline-bar { width: 90px; height: 4px; background-color: #5b62e0; border-radius: 999px; margin-bottom: 30px; }
 
-    /* Log Out Button */
     .logout-btn {
       background-color: rgba(239, 68, 68, 0.1);
       color: #ef4444;
@@ -180,7 +173,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
   <script>
-    // 1. Username laden
+    // 1. Username auslesen & im localStorage sichern
     const urlUser = new URLSearchParams(window.location.search).get("user");
     if (urlUser) {
       localStorage.setItem("bloxify_username", urlUser);
@@ -190,16 +183,14 @@
 
     const imgElem = document.getElementById("avatarImg");
 
-    // 2. Avatar-Logik (Guest Skin oder normaler Avatar)
+    // 2. Avatar-Logik direkt setzen (Guest-Skin vs Standard-Skin)
     if (savedName.toLowerCase() === "guest") {
-      // Klassischer Roblox Guest Skin
       imgElem.src = "https://tr.rbxcdn.com/30bf59a72b0c1327430752d5b65123d4/150/150/AvatarHeadshot/Png";
     } else {
-      // Standard Roblox Avatar für Spieler
       imgElem.src = "https://tr.rbxcdn.com/183762886fdb9c17cb4ac7435f118129/150/150/AvatarHeadshot/Png";
     }
 
-    // 3. Log Out Funktion (WICHTIG: Leitet zu login.html weiter)
+    // 3. Log Out Funktion
     function logout() {
       localStorage.removeItem("bloxify_username");
       window.location.href = "login.html";
