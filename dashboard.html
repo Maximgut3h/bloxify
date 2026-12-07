@@ -5,214 +5,278 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bloxify — Dashboard</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    
+    body { 
+      background-color: #030306; 
+      background-image: radial-gradient(circle at 50% 50%, rgba(92, 98, 224, 0.18) 0%, #030306 70%); 
+      color: #fff; 
+      min-height: 100vh; 
+      overflow-x: hidden;
+    }
+    
+    /* Top Header Bar */
+    .top-bar { 
+      display: flex; 
+      align-items: center; 
+      justify-content: space-between; 
+      padding: 16px 36px; 
+      background: rgba(12, 14, 23, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #1e2238;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      gap: 20px;
+    }
+    
+    .logo { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 700; text-decoration: none; color: #fff; flex-shrink: 0; }
+    .logo-bar { width: 4px; height: 22px; background-color: #5b62e0; border-radius: 999px; }
+
+    /* Navigation oben */
+    .top-nav { display: flex; align-items: center; gap: 8px; justify-content: center; }
+    .nav-item { text-decoration: none; color: #cbd5e1; font-size: 14px; font-weight: 500; padding: 8px 18px; border-radius: 10px; transition: 0.2s; white-space: nowrap; }
+    .nav-item:hover { background-color: rgba(91, 98, 224, 0.2); color: #a5b4fc; }
+    .nav-item.active { background-color: #5b62e0; color: #fff; font-weight: 600; box-shadow: 0 4px 15px rgba(91, 98, 224, 0.35); }
+
+    /* Rechte Seite: Live Badge + Profile */
+    .right-cluster { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+
+    /* Grüner Pulsierender Punkt + Counter Badge */
+    .live-user-badge { 
+      display: flex; 
+      align-items: center; 
+      gap: 8px; 
+      background: #090b12; 
+      border: 1px solid #1e2338; 
+      border-radius: 999px; 
+      padding: 6px 14px; 
+      font-size: 13px; 
+      color: #94a3b8; 
+      font-weight: 500; 
+      white-space: nowrap;
+    }
+    .live-dot { 
+      width: 8px; 
+      height: 8px; 
+      background-color: #22c55e; 
+      border-radius: 50%; 
+      box-shadow: 0 0 8px #22c55e;
+      animation: pulseDot 2s infinite; 
+    }
+    #liveUserCount { color: #fff; font-weight: 700; }
+
+    @keyframes pulseDot {
+      0% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+      100% { opacity: 1; transform: scale(1); }
     }
 
-    body {
-      background-color: #030306;
-      background-image: radial-gradient(circle at 50% 65%, rgba(92, 98, 224, 0.24) 0%, rgba(18, 20, 48, 0.08) 45%, #030306 78%);
-      color: #ffffff;
-      min-height: 100vh;
+    .profile-pill { display: flex; align-items: center; gap: 10px; background: #0c0e17; border: 1px solid #22263d; border-radius: 999px; padding: 4px 14px 4px 6px; text-decoration: none; color: #fff; transition: 0.2s; }
+    .profile-pill:hover { border-color: #5b62e0; box-shadow: 0 0 15px rgba(91, 98, 224, 0.25); }
+    
+    /* Avatar Container */
+    .avatar-circle { 
+      width: 32px; 
+      height: 32px; 
+      border-radius: 50%; 
+      background-color: #5b62e0; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      font-weight: 700; 
+      font-size: 13px; 
+      flex-shrink: 0; 
+      overflow: hidden;
+    }
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .username-text { font-size: 14px; font-weight: 500; color: #e2e8f0; }
+
+    /* Main Container */
+    .container { 
       display: flex;
       flex-direction: column;
-    }
-
-    /* Top Header (Logo + Profile Badge) */
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 20px 36px;
-    }
-
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: -0.4px;
-      text-decoration: none;
-      color: #ffffff;
-    }
-
-    .logo-bar {
-      width: 4px;
-      height: 24px;
-      background-color: #5b62e0;
-      border-radius: 999px;
-    }
-
-    .profile-pill {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: #0c0e17;
-      border: 1px solid #22263d;
-      border-radius: 999px;
-      padding: 6px 18px 6px 8px;
-      cursor: pointer;
-      text-decoration: none;
-      color: #ffffff;
-      transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
-    }
-
-    .profile-pill:hover {
-      border-color: #5b62e0;
-      box-shadow: 0 0 20px rgba(91, 98, 224, 0.25);
-      transform: translateY(-1px);
-    }
-
-    .avatar-circle {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background-color: #5b62e0;
-      display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 700;
+      height: calc(100vh - 75px);
+      max-width: 1120px; 
+      margin: 0 auto; 
+      padding: 0 20px; 
+      text-align: center; 
+    }
+    h1 { font-size: 52px; font-weight: 800; letter-spacing: -1px; margin-bottom: 20px; }
+    .underline-bar { width: 90px; height: 4px; background-color: #5b62e0; border-radius: 999px; margin-bottom: 30px; }
+
+    /* Log Out Button */
+    .logout-btn {
+      background-color: rgba(239, 68, 68, 0.1);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 10px 24px;
+      border-radius: 12px;
       font-size: 14px;
-      color: #ffffff;
-    }
-
-    .username-text {
-      font-size: 14px;
-      font-weight: 500;
-      color: #e2e8f0;
-    }
-
-    /* Navigation Bar */
-    .nav-bar {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 14px;
-      padding: 12px 20px;
-      margin-top: 4px;
-    }
-
-    .nav-item {
-      text-decoration: none;
-      color: #cbd5e1;
-      font-size: 15px;
-      font-weight: 500;
-      padding: 10px 22px;
-      border-radius: 10px;
-      transition: background-color 0.2s, color 0.2s, transform 0.15s;
-    }
-
-    /* Lila Hover-Effekt wie gewünscht */
-    .nav-item:hover {
-      background-color: rgba(91, 98, 224, 0.22);
-      color: #a5b4fc;
-    }
-
-    /* Aktiver Tab (Home) */
-    .nav-item.active {
-      background-color: #5b62e0;
-      color: #ffffff;
       font-weight: 600;
-      box-shadow: 0 6px 20px rgba(91, 98, 224, 0.35);
-    }
-
-    .nav-item.active:hover {
-      background-color: #6a71eb;
-      color: #ffffff;
-    }
-
-    /* Center Hero Section */
-    .hero {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      padding: 40px 20px 80px;
-      text-align: center;
+      gap: 8px;
+    }
+    .logout-btn:hover {
+      background-color: #ef4444;
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+      transform: translateY(-2px);
     }
 
-    h1 {
-      font-size: clamp(34px, 5.5vw, 52px);
-      font-weight: 500;
-      letter-spacing: -0.5px;
-      margin-bottom: 18px;
-    }
-
-    .divider {
-      width: 115px;
-      height: 4px;
-      background-color: #5b62e0;
-      border-radius: 999px;
-    }
-
-    @media (max-width: 600px) {
-      .top-bar {
-        padding: 16px 20px;
-      }
-      .nav-bar {
-        gap: 8px;
-      }
-      .nav-item {
-        padding: 8px 14px;
-        font-size: 14px;
-      }
+    @media (max-width: 950px) {
+      .top-bar { flex-direction: column; gap: 12px; padding: 16px; }
+      .top-nav { flex-wrap: wrap; justify-content: center; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Top Header -->
   <header class="top-bar">
-    <a href="dashboard.html" class="logo">
-      <span class="logo-bar"></span>
-      <span>Bloxify</span>
-    </a>
+    <a href="dashboard.html" class="logo"><span class="logo-bar"></span><span>Bloxify</span></a>
 
-    <a href="profile.html" class="profile-pill" title="Open Profile">
-      <div class="avatar-circle" id="avatarLetter">R</div>
-      <span class="username-text" id="displayUsername">Roblox Player</span>
-    </a>
+    <nav class="top-nav">
+      <a href="dashboard.html" class="nav-item active">Home</a>
+      <a href="matchmaking.html" class="nav-item">Matchmaking</a>
+      <a href="values.html" class="nav-item">Values</a>
+      <a href="index.html" class="nav-item">Index</a>
+      <a href="stock.html" class="nav-item">Stock</a>
+    </nav>
+
+    <div class="right-cluster">
+      <div class="live-user-badge" title="Online Users">
+        <span class="live-dot"></span>
+        <span id="liveUserCount">1</span> online
+      </div>
+
+      <a href="profile.html" class="profile-pill">
+        <div class="avatar-circle" id="avatarCircle">
+          <span id="avatarLetter" style="display:none;">G</span>
+          <img id="avatarImg" alt="Profile Picture" />
+        </div>
+        <span class="username-text" id="displayUsername">Guest</span>
+      </a>
+    </div>
   </header>
 
-  <!-- Navigation Bar -->
-  <nav class="nav-bar">
-    <a href="dashboard.html" class="nav-item active">Home</a>
-    <a href="matchmaking.html" class="nav-item">Matchmaking</a>
-    <a href="values.html" class="nav-item">Values</a>
-    <a href="index.html" class="nav-item">Index</a>
-    <a href="stock.html" class="nav-item">Stock</a>
-   
-  </nav>
-
-  <!-- Main Center Content -->
-  <main class="hero">
+  <main class="container">
     <h1>Welcome to Bloxify</h1>
-    <div class="divider"></div>
+    <div class="underline-bar"></div>
+    <button class="logout-btn" onclick="logout()">Log Out</button>
   </main>
-<div id="servicesModal" style="display:none; position:fixed; inset:0; background:rgba(3,3,6,0.85); backdrop-filter:blur(8px); align-items:center; justify-content:center; padding:20px; z-index:999;">
-    <div style="background:#0e101a; border:1px solid #262b45; border-radius:20px; padding:28px 24px; width:100%; max-width:390px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,0.8);">
-      <h2 style="font-size:20px; font-weight:600; color:#fff; margin-bottom:8px;">Are you sure you want to switch to Services?</h2>
-      <p style="font-size:12px; color:#94a3b8; margin-bottom:22px;">Powered by glideyyy’s Services</p>
-      <div style="display:flex; gap:10px;">
-        <button type="button" onclick="document.getElementById('servicesModal').style.display='none'" style="flex:1; background:transparent; border:1px solid #262b45; color:#94a3b8; padding:11px; border-radius:11px; font-size:14px; cursor:pointer;">Cancel</button>
-        <a href="https://julene-subestuarine-clementina.ngrok-free.dev/" target="_blank" onclick="document.getElementById('servicesModal').style.display='none'" style="flex:1; background:#5b62e0; color:#fff; padding:11px; border-radius:11px; font-size:14px; font-weight:600; text-decoration:none; display:flex; align-items:center; justify-content:center;">Continue</a>
-      </div>
-    </div>
-  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
   <script>
-    // Lädt automatisch deinen Roblox-Namen aus dem Login
-    const savedName = localStorage.getItem("bloxify_username");
-    if (savedName) {
-      document.getElementById("displayUsername").textContent = savedName;
-      document.getElementById("avatarLetter").textContent = savedName.charAt(0).toUpperCase();
+    // 1. Username aus URL oder LocalStorage auslesen
+    const urlUser = new URLSearchParams(window.location.search).get("user");
+    if (urlUser) {
+      localStorage.setItem("bloxify_username", urlUser);
+    }
+    const savedName = localStorage.getItem("bloxify_username") || "Guest";
+    
+    document.getElementById("displayUsername").textContent = savedName;
+    const imgElem = document.getElementById("avatarImg");
+    const letterElem = document.getElementById("avatarLetter");
+
+    // Klassischer Roblox Guest Skin (User ID 1 = Roblox)
+    const GUEST_AVATAR_URL = "https://tr.rbxcdn.com/30bf59a72b0c1327430752d5b65123d4/150/150/AvatarHeadshot/Png";
+
+    // 2. Roblox Avatar Bild laden
+    async function loadRobloxAvatar(username) {
+      // Wenn es ein Guest ist, direkt das Roblox Guest-Avatar setzen
+      if (username.toLowerCase() === "guest") {
+        imgElem.src = GUEST_AVATAR_URL;
+        imgElem.style.display = "block";
+        return;
+      }
+      
+      try {
+        // User ID von Roblox Username abrufen
+        const userRes = await fetch(`https://users.roblox.com/v1/usernames/users`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ usernames: [username], excludeBannedUsers: false })
+        });
+        const userData = await userRes.json();
+
+        if (userData && userData.data && userData.data.length > 0) {
+          const userId = userData.data[0].id;
+          
+          // Headshot-Avatar URL abrufen
+          const thumbRes = await fetch(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${userId}&size=150x150&format=Png&isCircular=true`);
+          const thumbData = await thumbRes.json();
+
+          if (thumbData && thumbData.data && thumbData.data.length > 0 && thumbData.data[0].imageUrl) {
+            imgElem.src = thumbData.data[0].imageUrl;
+            imgElem.style.display = "block";
+            return;
+          }
+        }
+        
+        // Falls der Username auf Roblox nicht existiert -> Guest Skin verwenden
+        imgElem.src = GUEST_AVATAR_URL;
+        imgElem.style.display = "block";
+      } catch (err) {
+        // Fallback bei Fehler -> Guest Skin
+        imgElem.src = GUEST_AVATAR_URL;
+        imgElem.style.display = "block";
+      }
+    }
+
+    loadRobloxAvatar(savedName);
+
+    // 3. Log Out Funktion
+    function logout() {
+      localStorage.removeItem("bloxify_username");
+      window.location.href = "login.html";
+    }
+
+    // 4. Realtime Online-User Tracking
+    const firebaseConfig = {
+      databaseURL: "https://bloxify-live-default-rtdb.firebaseio.com/"
+    };
+
+    try {
+      firebase.initializeApp(firebaseConfig);
+      const db = firebase.database();
+      const presenceRef = db.ref("online_users");
+      const myUserRef = presenceRef.push();
+
+      db.ref(".info/connected").on("value", (snap) => {
+        if (snap.val() === true) {
+          myUserRef.onDisconnect().remove();
+          myUserRef.set(true);
+        }
+      });
+
+      presenceRef.on("value", (snap) => {
+        const count = snap.numChildren();
+        document.getElementById("liveUserCount").textContent = count > 0 ? count : 1;
+      });
+    } catch (e) {
+      const bc = new BroadcastChannel('bloxify_active_tabs');
+      let activeTabs = 1;
+      bc.postMessage('ping');
+      bc.onmessage = () => { 
+        activeTabs++; 
+        document.getElementById("liveUserCount").textContent = activeTabs; 
+      };
     }
   </script>
+
 </body>
 </html>
-
