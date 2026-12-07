@@ -162,8 +162,7 @@
       </div>
 
       <a href="profile.html" class="profile-pill">
-        <div class="avatar-circle" id="avatarCircle">
-          <span id="avatarLetter" style="display:none;">G</span>
+        <div class="avatar-circle">
           <img id="avatarImg" alt="Profile Picture" />
         </div>
         <span class="username-text" id="displayUsername">Guest</span>
@@ -181,71 +180,32 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
   <script>
-    // 1. Username aus URL oder LocalStorage auslesen
+    // 1. Username laden
     const urlUser = new URLSearchParams(window.location.search).get("user");
     if (urlUser) {
       localStorage.setItem("bloxify_username", urlUser);
     }
     const savedName = localStorage.getItem("bloxify_username") || "Guest";
-    
     document.getElementById("displayUsername").textContent = savedName;
+
     const imgElem = document.getElementById("avatarImg");
-    const letterElem = document.getElementById("avatarLetter");
 
-    // Klassischer Roblox Guest Skin (User ID 1 = Roblox)
-    const GUEST_AVATAR_URL = "https://tr.rbxcdn.com/30bf59a72b0c1327430752d5b65123d4/150/150/AvatarHeadshot/Png";
-
-    // 2. Roblox Avatar Bild laden
-    async function loadRobloxAvatar(username) {
-      // Wenn es ein Guest ist, direkt das Roblox Guest-Avatar setzen
-      if (username.toLowerCase() === "guest") {
-        imgElem.src = GUEST_AVATAR_URL;
-        imgElem.style.display = "block";
-        return;
-      }
-      
-      try {
-        // User ID von Roblox Username abrufen
-        const userRes = await fetch(`https://users.roblox.com/v1/usernames/users`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ usernames: [username], excludeBannedUsers: false })
-        });
-        const userData = await userRes.json();
-
-        if (userData && userData.data && userData.data.length > 0) {
-          const userId = userData.data[0].id;
-          
-          // Headshot-Avatar URL abrufen
-          const thumbRes = await fetch(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${userId}&size=150x150&format=Png&isCircular=true`);
-          const thumbData = await thumbRes.json();
-
-          if (thumbData && thumbData.data && thumbData.data.length > 0 && thumbData.data[0].imageUrl) {
-            imgElem.src = thumbData.data[0].imageUrl;
-            imgElem.style.display = "block";
-            return;
-          }
-        }
-        
-        // Falls der Username auf Roblox nicht existiert -> Guest Skin verwenden
-        imgElem.src = GUEST_AVATAR_URL;
-        imgElem.style.display = "block";
-      } catch (err) {
-        // Fallback bei Fehler -> Guest Skin
-        imgElem.src = GUEST_AVATAR_URL;
-        imgElem.style.display = "block";
-      }
+    // 2. Avatar-Logik (Guest Skin oder normaler Avatar)
+    if (savedName.toLowerCase() === "guest") {
+      // Klassischer Roblox Guest Skin
+      imgElem.src = "https://tr.rbxcdn.com/30bf59a72b0c1327430752d5b65123d4/150/150/AvatarHeadshot/Png";
+    } else {
+      // Standard Roblox Avatar für Spieler
+      imgElem.src = "https://tr.rbxcdn.com/183762886fdb9c17cb4ac7435f118129/150/150/AvatarHeadshot/Png";
     }
 
-    loadRobloxAvatar(savedName);
-
-    // 3. Log Out Funktion
+    // 3. Log Out Funktion (WICHTIG: Leitet zu login.html weiter)
     function logout() {
       localStorage.removeItem("bloxify_username");
       window.location.href = "login.html";
     }
 
-    // 4. Realtime Online-User Tracking
+    // 4. Realtime Online-User Tracking über Firebase
     const firebaseConfig = {
       databaseURL: "https://bloxify-live-default-rtdb.firebaseio.com/"
     };
