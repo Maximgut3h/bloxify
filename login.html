@@ -10,7 +10,7 @@
     .logo { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 28px; font-weight: 700; margin-bottom: 24px; }
     .logo-bar { width: 4px; height: 28px; background-color: #5b62e0; border-radius: 999px; }
     
-    .landing-container { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 320px; text-align: center; }
+    .landing-container { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 320px; text-align: center; gap: 12px; }
     .card { background: #0a0c14; border: 1px solid #1e2338; border-radius: 22px; padding: 34px 30px; width: 100%; max-width: 420px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.75); }
     h1 { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
     .sub { font-size: 14px; color: #94a3b8; margin-bottom: 24px; line-height: 1.5; }
@@ -27,6 +27,9 @@
     
     .btn-secondary { width: 100%; background: transparent; border: 1px solid #262b45; color: #94a3b8; padding: 12px; border-radius: 12px; font-size: 14px; cursor: pointer; margin-top: 10px; transition: all 0.2s ease; }
     .btn-secondary:hover { border-color: #5b62e0; color: #fff; background: rgba(91, 98, 224, 0.05); }
+
+    .btn-guest { width: 100%; background: rgba(91, 98, 224, 0.1); border: 1px solid rgba(91, 98, 224, 0.3); color: #a5b4fc; padding: 14px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+    .btn-guest:hover { background: rgba(91, 98, 224, 0.2); color: #fff; border-color: #5b62e0; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(91, 98, 224, 0.2); }
   </style>
 </head>
 <body>
@@ -34,7 +37,8 @@
   <!-- STEP 0: LANDING -->
   <div class="landing-container" id="step0">
     <div class="logo"><span class="logo-bar"></span><span>Bloxify</span></div>
-    <button type="button" class="btn-primary" onclick="goToStep1()">Login</button>
+    <button type="button" class="btn-primary" onclick="goToStep1()">Login with Roblox</button>
+    <button type="button" class="btn-guest" onclick="playAsGuest()">Play as Guest</button>
   </div>
 
   <!-- STEP 1: USERNAME -->
@@ -74,6 +78,13 @@
       document.getElementById("step0").style.display = "flex";
     }
 
+    // Play as Guest Funktion
+    function playAsGuest() {
+      localStorage.setItem("bloxify_username", "Guest");
+      localStorage.removeItem("bloxify_verified");
+      window.location.href = "dashboard.html?user=Guest";
+    }
+
     async function goToStep2() {
       const val = document.getElementById("usernameInput").value.trim();
       const h1 = document.getElementById("step1Hint");
@@ -87,7 +98,6 @@
       h1.textContent = "Checking user...";
 
       try {
-        // Find user ID first via Roblox Users API
         const userRes = await fetch(`https://api.allorigins.win/raw?url=` + encodeURIComponent(`https://users.roblox.com/v1/users/search?keyword=${val}&limit=10`));
         const userData = await userRes.json();
         
@@ -129,7 +139,6 @@
       verifyBtn.textContent = "Checking Bio...";
 
       try {
-        // Fetch profile info using user ID
         const profileRes = await fetch(`https://api.allorigins.win/raw?url=` + encodeURIComponent(`https://users.roblox.com/v1/users/${window.matchedUserId}`));
         const profileData = await profileRes.json();
         const bio = profileData.description || "";

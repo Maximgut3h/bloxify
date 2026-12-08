@@ -5,21 +5,40 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bloxify — Dashboard</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-    
-    body { 
-      background-color: #030306; 
-      background-image: radial-gradient(circle at 50% 50%, rgba(92, 98, 224, 0.18) 0%, #030306 70%); 
-      color: #fff; 
-      min-height: 100vh; 
-      overflow-x: hidden;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
-    
-    .top-bar { 
-      display: flex; 
-      align-items: center; 
-      justify-content: space-between; 
-      padding: 16px 36px; 
+
+    body {
+      background-color: #030306;
+      background-image: radial-gradient(circle at 50% 50%, rgba(92, 98, 224, 0.18) 0%, #030306 70%);
+      color: #fff;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.3s ease;
+    }
+
+    body.admin-mode {
+      background-color: #090603;
+      background-image:
+        radial-gradient(circle at 50% 22%, rgba(245, 158, 11, 0.22) 0%, rgba(120, 53, 15, 0.12) 40%, #040407 78%),
+        repeating-linear-gradient(
+          45deg,
+          rgba(245, 158, 11, 0.025) 0px,
+          rgba(245, 158, 11, 0.025) 2px,
+          transparent 2px,
+          transparent 14px
+        );
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 36px;
       background: rgba(12, 14, 23, 0.85);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid #1e2238;
@@ -28,84 +47,389 @@
       z-index: 100;
       gap: 20px;
     }
-    
-    .logo { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 700; text-decoration: none; color: #fff; flex-shrink: 0; }
-    .logo-bar { width: 4px; height: 22px; background-color: #5b62e0; border-radius: 999px; }
 
-    .top-nav { display: flex; align-items: center; gap: 8px; justify-content: center; }
-    .nav-item { text-decoration: none; color: #cbd5e1; font-size: 14px; font-weight: 500; padding: 8px 18px; border-radius: 10px; transition: 0.2s; white-space: nowrap; }
-    .nav-item:hover { background-color: rgba(91, 98, 224, 0.2); color: #a5b4fc; }
-    .nav-item.active { background-color: #5b62e0; color: #fff; font-weight: 600; box-shadow: 0 4px 15px rgba(91, 98, 224, 0.35); }
+    body.admin-mode .top-bar {
+      background: rgba(18, 13, 8, 0.92);
+      border-bottom-color: rgba(245, 158, 11, 0.32);
+    }
 
-    .right-cluster { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 22px;
+      font-weight: 700;
+      text-decoration: none;
+      color: #fff;
+      flex-shrink: 0;
+    }
 
-    .live-user-badge { 
-      display: flex; 
-      align-items: center; 
-      gap: 8px; 
-      background: #090b12; 
-      border: 1px solid #1e2338; 
-      border-radius: 999px; 
-      padding: 6px 14px; 
-      font-size: 13px; 
-      color: #94a3b8; 
-      font-weight: 500; 
+    .logo-bar {
+      width: 4px;
+      height: 22px;
+      background-color: #5b62e0;
+      border-radius: 999px;
+    }
+
+    body.admin-mode .logo-bar {
+      background-color: #f59e0b;
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .nav-item {
+      text-decoration: none;
+      color: #cbd5e1;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 8px 18px;
+      border-radius: 10px;
+      transition: 0.2s;
       white-space: nowrap;
     }
-    .live-dot { 
-      width: 8px; 
-      height: 8px; 
-      background-color: #22c55e; 
-      border-radius: 50%; 
-      box-shadow: 0 0 8px #22c55e;
-      animation: pulseDot 2s infinite; 
-    }
-    #liveUserCount { color: #fff; font-weight: 700; }
 
-    @keyframes pulseDot {
-      0% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.85); }
-      100% { opacity: 1; transform: scale(1); }
+    .nav-item:hover {
+      background-color: rgba(91, 98, 224, 0.2);
+      color: #a5b4fc;
     }
 
-    .profile-pill { display: flex; align-items: center; gap: 10px; background: #0c0e17; border: 1px solid #22263d; border-radius: 999px; padding: 4px 14px 4px 6px; text-decoration: none; color: #fff; transition: 0.2s; }
-    .profile-pill:hover { border-color: #5b62e0; box-shadow: 0 0 15px rgba(91, 98, 224, 0.25); }
-    
-    .avatar-circle { 
-      width: 32px; 
-      height: 32px; 
-      border-radius: 50%; 
-      background-color: #5b62e0; 
-      display: flex; 
-      align-items: center; 
-      justify-content: center; 
-      font-weight: 700; 
-      font-size: 13px; 
-      flex-shrink: 0; 
+    .nav-item.active {
+      background-color: #5b62e0;
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 4px 15px rgba(91, 98, 224, 0.35);
+    }
+
+    body.admin-mode .nav-item.active {
+      background-color: #d97706;
+      box-shadow: 0 4px 15px rgba(245, 158, 11, 0.35);
+    }
+
+    .right-cluster {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .admin-wrapper {
+      position: relative;
+    }
+
+    .star-btn {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #fbbf24;
+      transition: all 0.2s ease;
+    }
+
+    .star-btn:hover,
+    .star-btn.active {
+      background: rgba(245, 158, 11, 0.24);
+      border-color: #f59e0b;
+      color: #fde047;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.35);
+      transform: scale(1.04);
+    }
+
+    .star-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    .admin-dropdown {
+      position: absolute;
+      top: 50px;
+      right: 0;
+      width: 340px;
+      background: #0c0e17;
+      border: 1px solid #262c47;
+      border-radius: 16px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
+      display: none;
+      flex-direction: column;
+      z-index: 200;
       overflow: hidden;
+      animation: fadeInDown 0.15s ease-out;
     }
-    .avatar-circle img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+
+    .admin-dropdown.show {
+      display: flex;
+    }
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .admin-header {
+      padding: 14px 18px;
+      background: rgba(245, 158, 11, 0.08);
+      border-bottom: 1px solid #1e2338;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .admin-header h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fde68a;
+    }
+
+    .admin-status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.15);
+      color: #94a3b8;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .admin-status-pill.unlocked {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    .admin-body {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .admin-label {
+      font-size: 12px;
+      color: #94a3b8;
+      font-weight: 600;
       display: block;
+      margin-bottom: 6px;
     }
 
-    .username-text { font-size: 14px; font-weight: 500; color: #e2e8f0; }
+    .admin-input {
+      width: 100%;
+      background: #070912;
+      border: 1px solid #222945;
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
 
-    .container { 
+    .admin-input:focus {
+      border-color: #f59e0b;
+    }
+
+    .admin-btn {
+      width: 100%;
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      color: #140e02;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+
+    .admin-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .admin-btn.secondary {
+      background: #13182b;
+      color: #e2e8f0;
+      border: 1px solid #262f4d;
+    }
+
+    .admin-btn.secondary:hover {
+      border-color: #f59e0b;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-chip {
+      background: #111629;
+      color: #cbd5e1;
+      border: 1px solid #242d4a;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-chip:hover {
+      border-color: #f59e0b;
+      color: #fde68a;
+    }
+
+    .admin-msg {
+      font-size: 12px;
+      min-height: 16px;
+      line-height: 1.35;
+    }
+
+    .admin-msg.error {
+      color: #f87171;
+    }
+
+    .admin-msg.ok {
+      color: #4ade80;
+    }
+
+    .admin-panel-box {
+      border-top: 1px solid #1b2036;
+      padding-top: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .admin-panel-box.show {
+      display: flex;
+    }
+
+    .admin-widgets-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .admin-widget {
+      background: #070912;
+      border: 1px solid #1d233a;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .admin-widget-label {
+      font-size: 10px;
+      color: #94a3b8;
+      text-transform: uppercase;
+    }
+
+    .admin-widget-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fbbf24;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .profile-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #0c0e17;
+      border: 1px solid #22263d;
+      border-radius: 999px;
+      padding: 4px 14px 4px 6px;
+      color: #fff;
+      user-select: none;
+    }
+
+    .avatar-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #5b62e0, #818cf8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    body.admin-mode .avatar-circle {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #140e02;
+    }
+
+    .username-text {
+      font-size: 14px;
+      font-weight: 500;
+      color: #e2e8f0;
+    }
+
+    .container {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       height: calc(100vh - 75px);
-      max-width: 1120px; 
-      margin: 0 auto; 
-      padding: 0 20px; 
-      text-align: center; 
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+      text-align: center;
     }
-    h1 { font-size: 52px; font-weight: 800; letter-spacing: -1px; margin-bottom: 20px; }
-    .underline-bar { width: 90px; height: 4px; background-color: #5b62e0; border-radius: 999px; margin-bottom: 30px; }
+
+    .admin-banner {
+      display: none;
+      margin-bottom: 16px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    body.admin-mode .admin-banner {
+      display: inline-block;
+    }
+
+    h1 {
+      font-size: 52px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 20px;
+    }
+
+    .underline-bar {
+      width: 90px;
+      height: 4px;
+      background-color: #5b62e0;
+      border-radius: 999px;
+      margin-bottom: 30px;
+    }
+
+    body.admin-mode .underline-bar {
+      background-color: #f59e0b;
+    }
 
     .logout-btn {
       background-color: rgba(239, 68, 68, 0.1);
@@ -122,6 +446,7 @@
       align-items: center;
       gap: 8px;
     }
+
     .logout-btn:hover {
       background-color: #ef4444;
       color: #fff;
@@ -130,103 +455,313 @@
     }
 
     @media (max-width: 950px) {
-      .top-bar { flex-direction: column; gap: 12px; padding: 16px; }
-      .top-nav { flex-wrap: wrap; justify-content: center; }
+      .top-bar {
+        flex-direction: column;
+        gap: 12px;
+        padding: 16px;
+      }
+      .top-nav {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
     }
   </style>
 </head>
 <body>
 
   <header class="top-bar">
-    <a href="dashboard.html" class="logo"><span class="logo-bar"></span><span>Bloxify</span></a>
+    <a href="dashboard.html" class="logo">
+      <span class="logo-bar"></span>
+      <span>Bloxify</span>
+    </a>
 
     <nav class="top-nav">
       <a href="dashboard.html" class="nav-item active">Home</a>
-      <a href="matchmaking.html" class="nav-item">Matchmaking</a>
       <a href="values.html" class="nav-item">Values</a>
       <a href="index.html" class="nav-item">Index</a>
       <a href="stock.html" class="nav-item">Stock</a>
     </nav>
 
     <div class="right-cluster">
-      <div class="live-user-badge" title="Online Users">
-        <span class="live-dot"></span>
-        <span id="liveUserCount">1</span> online
+      <div class="admin-wrapper">
+        <button type="button" class="star-btn" id="starBtn" title="Admin Access">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2.25l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.15l-5.85 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.25z" />
+          </svg>
+        </button>
+
+        <div class="admin-dropdown" id="adminDropdown">
+          <div class="admin-header">
+            <h4>Admin Access</h4>
+            <span class="admin-status-pill" id="adminStatusPill">Locked</span>
+          </div>
+
+          <div class="admin-body">
+            <div>
+              <label for="adminCodeInput" class="admin-label">Admin Code</label>
+              <input
+                type="password"
+                id="adminCodeInput"
+                class="admin-input"
+                placeholder="Enter admin code..."
+                onkeydown="if (event.key === 'Enter') unlockAdmin();"
+              />
+            </div>
+
+            <button type="button" class="admin-btn" id="unlockAdminBtn">Unlock Admin (5 Min)</button>
+            <div class="admin-msg" id="adminMsg"></div>
+
+            <div class="admin-panel-box" id="adminPanelBox">
+              <div class="admin-widgets-row">
+                <div class="admin-widget">
+                  <div class="admin-widget-label">Timer</div>
+                  <div class="admin-widget-val" id="timerDisplay">05:00</div>
+                </div>
+                <div class="admin-widget">
+                  <div class="admin-widget-label">Background</div>
+                  <div class="admin-widget-val" id="bgNameDisplay">Amber Grid</div>
+                </div>
+              </div>
+
+              <div>
+                <label class="admin-label">Saved Local Names (Quick Switch)</label>
+                <div class="preset-row" id="presetRow"></div>
+              </div>
+
+              <div>
+                <label for="quickNameInput" class="admin-label">Set / Save Local Display Name</label>
+                <input
+                  type="text"
+                  id="quickNameInput"
+                  class="admin-input"
+                  placeholder="z. B. Guest oder Freund-Name..."
+                  onkeydown="if (event.key === 'Enter') applyLocalName();"
+                />
+              </div>
+
+              <button type="button" class="admin-btn secondary" id="applyNameBtn">Use & Save Local Name</button>
+              <button type="button" class="admin-btn secondary" id="switchBgBtn">Switch Admin Background</button>
+              <button type="button" class="admin-btn secondary" id="lockAdminBtn">Lock Admin</button>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <a href="profile.html" class="profile-pill">
-        <div class="avatar-circle">
-          <img id="avatarImg" alt="Profile Picture" />
-        </div>
+      <div class="profile-pill">
+        <div class="avatar-circle" id="avatarInitial">G</div>
         <span class="username-text" id="displayUsername">Guest</span>
-      </a>
+      </div>
     </div>
   </header>
 
   <main class="container">
+    <div class="admin-banner" id="adminBanner">★ Admin Mode Active</div>
     <h1>Welcome to Bloxify</h1>
     <div class="underline-bar"></div>
-    <button class="logout-btn" onclick="logout()">Log Out</button>
+    <button class="logout-btn" type="button" onclick="logout()">Log Out</button>
   </main>
 
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-
   <script>
-    // 1. Username auslesen & im localStorage sichern
+    const ADMIN_DURATION_MS = 5 * 60 * 1000;
+    const ADMIN_EXPIRY_KEY = "bloxify_admin_expires_at";
+    const SAVED_PROFILES_KEY = "bloxify_local_profiles";
+    const ADMIN_BACKGROUNDS = [
+      {
+        name: "Amber Grid",
+        style: "radial-gradient(circle at 50% 22%, rgba(245, 158, 11, 0.22) 0%, rgba(120, 53, 15, 0.12) 40%, #040407 78%), repeating-linear-gradient(45deg, rgba(245, 158, 11, 0.025) 0px, rgba(245, 158, 11, 0.025) 2px, transparent 2px, transparent 14px)"
+      },
+      {
+        name: "Solar Glow",
+        style: "radial-gradient(circle at 30% 25%, rgba(251, 191, 36, 0.2) 0%, transparent 45%), radial-gradient(circle at 75% 75%, rgba(217, 119, 6, 0.2) 0%, #040408 75%)"
+      }
+    ];
+
     const urlUser = new URLSearchParams(window.location.search).get("user");
     if (urlUser) {
       localStorage.setItem("bloxify_username", urlUser);
     }
-    const savedName = localStorage.getItem("bloxify_username") || "Guest";
-    document.getElementById("displayUsername").textContent = savedName;
 
-    const imgElem = document.getElementById("avatarImg");
+    const displayUsernameEl = document.getElementById("displayUsername");
+    const avatarInitialEl = document.getElementById("avatarInitial");
+    const starBtn = document.getElementById("starBtn");
+    const adminDropdown = document.getElementById("adminDropdown");
+    const adminStatusPill = document.getElementById("adminStatusPill");
+    const adminCodeInput = document.getElementById("adminCodeInput");
+    const adminMsg = document.getElementById("adminMsg");
+    const adminPanelBox = document.getElementById("adminPanelBox");
+    const timerDisplay = document.getElementById("timerDisplay");
+    const bgNameDisplay = document.getElementById("bgNameDisplay");
+    const quickNameInput = document.getElementById("quickNameInput");
+    const presetRow = document.getElementById("presetRow");
 
-    // 2. Avatar-Logik direkt setzen (Guest-Skin vs Standard-Skin)
-    if (savedName.toLowerCase() === "guest") {
-      imgElem.src = "https://tr.rbxcdn.com/30bf59a72b0c1327430752d5b65123d4/150/150/AvatarHeadshot/Png";
-    } else {
-      imgElem.src = "https://tr.rbxcdn.com/183762886fdb9c17cb4ac7435f118129/150/150/AvatarHeadshot/Png";
+    let timerId = null;
+    let currentBgIndex = 0;
+
+    function syncUserBadge() {
+      const savedName = (localStorage.getItem("bloxify_username") || "Guest").trim() || "Guest";
+      displayUsernameEl.textContent = savedName;
+      avatarInitialEl.textContent = savedName.charAt(0).toUpperCase();
     }
 
-    // 3. Log Out Funktion
+    function getSavedProfiles() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(SAVED_PROFILES_KEY) || '["Guest"]');
+        return Array.isArray(parsed) && parsed.length > 0 ? parsed : ["Guest"];
+      } catch {
+        return ["Guest"];
+      }
+    }
+
+    function saveProfileName(name) {
+      const list = getSavedProfiles();
+      if (!list.includes(name)) {
+        list.push(name);
+        localStorage.setItem(SAVED_PROFILES_KEY, JSON.stringify(list.slice(0, 8)));
+      }
+      renderPresets();
+    }
+
+    function renderPresets() {
+      const profiles = getSavedProfiles();
+      presetRow.innerHTML = profiles
+        .map((p) => `<button type="button" class="preset-chip" data-name="${encodeURIComponent(p)}">${p}</button>`)
+        .join("");
+
+      presetRow.querySelectorAll(".preset-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const chosen = decodeURIComponent(chip.dataset.name);
+          localStorage.setItem("bloxify_username", chosen);
+          syncUserBadge();
+          setAdminMessage(`Lokaler Name auf "${chosen}" gesetzt.`, "ok");
+        });
+      });
+    }
+
+    function applyLocalName() {
+      const val = quickNameInput.value.trim();
+      if (!val) {
+        setAdminMessage("Bitte einen Namen eingeben.", "error");
+        return;
+      }
+      localStorage.setItem("bloxify_username", val);
+      saveProfileName(val);
+      quickNameInput.value = "";
+      syncUserBadge();
+      setAdminMessage(`Lokaler Name auf "${val}" gespeichert.`, "ok");
+    }
+
+    function formatRemaining(ms) {
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const mins = String(Math.floor(totalSec / 60)).padStart(2, "0");
+      const secs = String(totalSec % 60).padStart(2, "0");
+      return `${mins}:${secs}`;
+    }
+
+    function getRemainingMs() {
+      const expiresAt = Number(localStorage.getItem(ADMIN_EXPIRY_KEY) || "0");
+      return expiresAt - Date.now();
+    }
+
+    function setAdminMessage(text, type) {
+      adminMsg.textContent = text;
+      adminMsg.className = "admin-msg" + (type ? " " + type : "");
+    }
+
+    function applyBackground() {
+      const bg = ADMIN_BACKGROUNDS[currentBgIndex % ADMIN_BACKGROUNDS.length];
+      document.body.style.backgroundImage = bg.style;
+      bgNameDisplay.textContent = bg.name;
+    }
+
+    function syncAdminUi() {
+      const remaining = getRemainingMs();
+      const active = remaining > 0;
+
+      document.body.classList.toggle("admin-mode", active);
+
+      if (!active) {
+        localStorage.removeItem(ADMIN_EXPIRY_KEY);
+        document.body.style.backgroundImage = "";
+        timerDisplay.textContent = "00:00";
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      } else {
+        const timeStr = formatRemaining(remaining);
+        timerDisplay.textContent = timeStr;
+        applyBackground();
+        if (!timerId) {
+          timerId = setInterval(syncAdminUi, 500);
+        }
+      }
+
+      adminStatusPill.textContent = active ? `Active (${formatRemaining(remaining)})` : "Locked";
+      adminStatusPill.classList.toggle("unlocked", active);
+      starBtn.classList.toggle("active", active);
+      adminPanelBox.classList.toggle("show", active);
+    }
+
+    function unlockAdmin() {
+      const entered = adminCodeInput.value.trim();
+      if (!entered) {
+        setAdminMessage("Please enter a code first.", "error");
+        return;
+      }
+
+      const expiresAt = Date.now() + ADMIN_DURATION_MS;
+      localStorage.setItem(ADMIN_EXPIRY_KEY, String(expiresAt));
+      adminCodeInput.value = "";
+      syncAdminUi();
+      setAdminMessage("5-minute timer & admin background started.", "ok");
+    }
+
+    function lockAdmin() {
+      localStorage.removeItem(ADMIN_EXPIRY_KEY);
+      syncAdminUi();
+      setAdminMessage("Timer stopped.", "");
+    }
+
+    function switchBackground() {
+      currentBgIndex = (currentBgIndex + 1) % ADMIN_BACKGROUNDS.length;
+      if (getRemainingMs() > 0) {
+        applyBackground();
+      }
+    }
+
     function logout() {
       localStorage.removeItem("bloxify_username");
       window.location.href = "login.html";
     }
 
-    // 4. Realtime Online-User Tracking über Firebase
-    const firebaseConfig = {
-      databaseURL: "https://bloxify-live-default-rtdb.firebaseio.com/"
-    };
+    starBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      adminDropdown.classList.toggle("show");
+      if (adminDropdown.classList.contains("show")) {
+        setTimeout(() => {
+          if (getRemainingMs() > 0) {
+            quickNameInput.focus();
+          } else {
+            adminCodeInput.focus();
+          }
+        }, 20);
+      }
+    });
 
-    try {
-      firebase.initializeApp(firebaseConfig);
-      const db = firebase.database();
-      const presenceRef = db.ref("online_users");
-      const myUserRef = presenceRef.push();
+    document.addEventListener("click", (e) => {
+      if (!adminDropdown.contains(e.target) && !starBtn.contains(e.target)) {
+        adminDropdown.classList.remove("show");
+      }
+    });
 
-      db.ref(".info/connected").on("value", (snap) => {
-        if (snap.val() === true) {
-          myUserRef.onDisconnect().remove();
-          myUserRef.set(true);
-        }
-      });
+    document.getElementById("unlockAdminBtn").addEventListener("click", unlockAdmin);
+    document.getElementById("lockAdminBtn").addEventListener("click", lockAdmin);
+    document.getElementById("switchBgBtn").addEventListener("click", switchBackground);
+    document.getElementById("applyNameBtn").addEventListener("click", applyLocalName);
 
-      presenceRef.on("value", (snap) => {
-        const count = snap.numChildren();
-        document.getElementById("liveUserCount").textContent = count > 0 ? count : 1;
-      });
-    } catch (e) {
-      const bc = new BroadcastChannel('bloxify_active_tabs');
-      let activeTabs = 1;
-      bc.postMessage('ping');
-      bc.onmessage = () => { 
-        activeTabs++; 
-        document.getElementById("liveUserCount").textContent = activeTabs; 
-      };
-    }
+    syncUserBadge();
+    renderPresets();
+    syncAdminUi();
   </script>
 
 </body>
