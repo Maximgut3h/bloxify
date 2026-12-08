@@ -30,7 +30,6 @@
       min-height: 100vh;
     }
 
-    /* Header / Topbar ganz oben (wie bei Dashboard, Values & Index) */
     .topbar {
       max-width: 1440px;
       margin: 0 auto;
@@ -120,11 +119,10 @@
       color: #dce4f7;
     }
 
-    /* Main Container */
     .container {
       max-width: 1120px;
       margin: 0 auto;
-      padding: 14px 24px 64px;
+      padding: 14px 24px 96px;
     }
 
     .stock-meta-bar {
@@ -299,6 +297,31 @@
     .price-beli { font-size: 15px; font-weight: 700; color: #facc15; margin-bottom: 3px; }
     .price-robux { font-size: 12px; color: #4ade80; font-weight: 500; }
 
+    .impressum-btn {
+      position: fixed !important;
+      inset: auto 24px 64px auto !important;
+      z-index: 9999 !important;
+      pointer-events: auto;
+      text-decoration: none;
+      background: rgba(15, 20, 38, 0.95);
+      border: 1px solid #3b4675;
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      transition: transform 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .impressum-btn:hover {
+      transform: translateY(-2px) !important;
+      border-color: #6366f1;
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(91, 92, 246, 0.35);
+    }
+
     @media (max-width: 860px) {
       .topbar {
         flex-wrap: wrap;
@@ -311,7 +334,7 @@
         justify-content: center;
       }
       .container {
-        padding: 10px 16px 56px;
+        padding: 10px 16px 88px;
       }
     }
 
@@ -345,7 +368,7 @@
     <div class="stock-meta-bar">
       <div class="stock-meta-left">
         <span class="meta-pill" id="stockModeBadge">Netlify</span>
-        <span id="stockSyncInfo">Connect to Netlify</span>
+        <span id="stockSyncInfo">Auto-refresh every 2 min</span>
       </div>
       <div class="dealer-actions">
         <button type="button" id="syncStockBtn" onclick="syncStock(true)" style="background:#0f1426; border:1px solid #28304d; color:#cbd5e1; padding:6px 12px; border-radius:9px; font-size:12px; font-weight:600; cursor:pointer;">Sync Now</button>
@@ -375,7 +398,9 @@
           <span class="dealer-dot mirage"></span>
           <h2 class="dealer-title">Mirage Dealer Stock</h2>
         </div>
-        <div class="timer-badge">Next reset in <span id="mirageTimer">01:59:59</span></div>
+        <div class="dealer-actions">
+          <div class="timer-badge">Next reset in <span id="mirageTimer">01:59:59</span></div>
+        </div>
       </div>
       <div class="stock-grid" id="mirageGrid"></div>
     </section>
@@ -400,6 +425,8 @@
     </div>
   </div>
 
+  <a href="impressum.html" class="impressum-btn">Impressum</a>
+
   <script>
     const urlUser = new URLSearchParams(window.location.search).get("user");
     if (urlUser) localStorage.setItem("bloxify_username", urlUser);
@@ -417,6 +444,7 @@
 
     const STOCK_API_URL = "";
     const REPO_STOCK_JSON = "./stock-data.json";
+    const AUTO_REFRESH_MS = 2 * 60 * 1000; // alle 2 Minuten (unter 3 Minuten)
 
     const allFruits = [
       { name: "Rocket", rarity: "Common", beli: "$5,000", robux: "50 Robux", icon: "🚀" },
@@ -466,6 +494,7 @@
 
     let activeNormal = [];
     let activeMirage = [];
+    let lastStockSignature = "";
 
     function hasManualOverride() {
       return Boolean(localStorage.getItem("bloxify_normal_stock") || localStorage.getItem("bloxify_mirage_stock"));
@@ -475,65 +504,94 @@
       localStorage.removeItem("bloxify_normal_stock");
       localStorage.removeItem("bloxify_mirage_stock");
       document.getElementById("resetAutoBtn").style.display = "none";
+      lastStockSignature = "";
       syncStock(true);
     }
 
-    function applyStockLists(normalList, mirageList, badgeLabel, infoText) {
+    function applyStockLists(normalList, mirageList, badgeLabel, infoText, forceRender = false) {
+      const signature = JSON.stringify({ normalList, mirageList, badgeLabel });
       activeNormal = normalList;
       activeMirage = mirageList;
-      renderGrid(activeNormal, "normalGrid");
-      renderGrid(activeMirage, "mirageGrid");
+
+      if (forceRender || signature !== lastStockSignature) {
+        renderGrid(activeNormal, "normalGrid");
+        renderGrid(activeMirage, "mirageGrid");
+        lastStockSignature = signature;
+      }
+
       document.getElementById("stockModeBadge").textContent = badgeLabel;
       document.getElementById("stockSyncInfo").textContent = infoText;
     }
 
-    function showConnectToNetlify() {
+    function showConnectToNetlify(infoMessage = "Connect to Netlify", forceRender = false) {
+      const signature = "EMPTY_NETLIFY";
       activeNormal = [];
       activeMirage = [];
-      document.getElementById("normalGrid").innerHTML = `<div class="connect-netlify-box">Connect to Netlify</div>`;
-      document.getElementById("mirageGrid").innerHTML = `<div class="connect-netlify-box">Connect to Netlify</div>`;
+
+      if (forceRender || signature !== lastStockSignature) {
+        document.getElementById("normalGrid").innerHTML = `<div class="connect-netlify-box">Connect to Netlify</div>`;
+        document.getElementById("mirageGrid").innerHTML = `<div class="connect-netlify-box">Connect to Netlify</div>`;
+        lastStockSignature = signature;
+      }
+
       document.getElementById("stockModeBadge").textContent = "Netlify";
-      document.getElementById("stockSyncInfo").textContent = "Connect to Netlify";
+      document.getElementById("stockSyncInfo").textContent = infoMessage;
     }
 
-    async function syncStock() {
-      if (hasManualOverride()) {
-        const n = JSON.parse(localStorage.getItem("bloxify_normal_stock") || "[]");
-        const m = JSON.parse(localStorage.getItem("bloxify_mirage_stock") || "[]");
-        if (n.length > 0 || m.length > 0) {
-          document.getElementById("resetAutoBtn").style.display = "inline-block";
-          applyStockLists(n, m, "Manual Stock", "Custom stock saved on this browser.");
-          return;
+    async function syncStock(manualClick = false) {
+      const syncBtn = document.getElementById("syncStockBtn");
+      const timeNow = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+      if (manualClick && syncBtn) {
+        syncBtn.disabled = true;
+        syncBtn.textContent = "Syncing...";
+      }
+
+      try {
+        if (hasManualOverride()) {
+          const n = JSON.parse(localStorage.getItem("bloxify_normal_stock") || "[]");
+          const m = JSON.parse(localStorage.getItem("bloxify_mirage_stock") || "[]");
+          if (n.length > 0 || m.length > 0) {
+            document.getElementById("resetAutoBtn").style.display = "inline-block";
+            applyStockLists(n, m, "Manual Stock", `Custom stock active · Checked ${timeNow}`, manualClick);
+            return;
+          }
+        }
+
+        if (STOCK_API_URL) {
+          try {
+            const sep = STOCK_API_URL.includes("?") ? "&" : "?";
+            const res = await fetch(`${STOCK_API_URL}${sep}t=${Date.now()}`, { cache: "no-store" });
+            if (res.ok) {
+              const data = await res.json();
+              if (Array.isArray(data.normal) && Array.isArray(data.mirage)) {
+                applyStockLists(data.normal, data.mirage, "Netlify / API", `Live synced · ${timeNow}`, manualClick);
+                return;
+              }
+            }
+          } catch (_) {}
+        }
+
+        if (window.location.protocol !== "file:") {
+          try {
+            const res = await fetch(`${REPO_STOCK_JSON}?t=${Date.now()}`, { cache: "no-store" });
+            if (res.ok) {
+              const data = await res.json();
+              if (Array.isArray(data.normal) && Array.isArray(data.mirage) && (data.normal.length || data.mirage.length)) {
+                applyStockLists(data.normal, data.mirage, "Netlify", `Auto-synced (2m) · ${timeNow}`, manualClick);
+                return;
+              }
+            }
+          } catch (_) {}
+        }
+
+        showConnectToNetlify(`Checked ${timeNow} · Auto-refresh every 2m`, manualClick);
+      } finally {
+        if (manualClick && syncBtn) {
+          syncBtn.disabled = false;
+          syncBtn.textContent = "Sync Now";
         }
       }
-
-      if (STOCK_API_URL) {
-        try {
-          const res = await fetch(STOCK_API_URL, { cache: "no-store" });
-          if (res.ok) {
-            const data = await res.json();
-            if (Array.isArray(data.normal) && Array.isArray(data.mirage)) {
-              applyStockLists(data.normal, data.mirage, "Netlify / API", "Synced with stock endpoint.");
-              return;
-            }
-          }
-        } catch (_) {}
-      }
-
-      if (window.location.protocol !== "file:") {
-        try {
-          const res = await fetch(REPO_STOCK_JSON, { cache: "no-store" });
-          if (res.ok) {
-            const data = await res.json();
-            if (Array.isArray(data.normal) && Array.isArray(data.mirage) && (data.normal.length || data.mirage.length)) {
-              applyStockLists(data.normal, data.mirage, "Netlify", "Loaded from stock-data.json.");
-              return;
-            }
-          }
-        } catch (_) {}
-      }
-
-      showConnectToNetlify();
     }
 
     function renderGrid(names, containerId) {
@@ -575,7 +633,7 @@
       localStorage.setItem("bloxify_normal_stock", JSON.stringify(activeNormal));
       localStorage.setItem("bloxify_mirage_stock", JSON.stringify(activeMirage));
       document.getElementById("resetAutoBtn").style.display = "inline-block";
-      applyStockLists(activeNormal, activeMirage, "Manual Stock", "Custom stock saved on this browser.");
+      applyStockLists(activeNormal, activeMirage, "Manual Stock", "Custom stock saved on this browser.", true);
       closeStockModal();
     }
 
@@ -595,20 +653,14 @@
       return `${h}:${m}:${s}`;
     }
 
-    syncStock();
+    syncStock(false);
+    setInterval(() => syncStock(false), AUTO_REFRESH_MS);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) syncStock(false);
+    });
+
     updateTimers();
     setInterval(updateTimers, 1000);
   </script>
-
-  <div id="servicesModal" style="display:none; position:fixed; inset:0; background:rgba(3,3,6,0.85); backdrop-filter:blur(8px); align-items:center; justify-content:center; padding:20px; z-index:999;">
-    <div style="background:#0e101a; border:1px solid #262b45; border-radius:20px; padding:28px 24px; width:100%; max-width:390px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,0.8);">
-      <h2 style="font-size:20px; font-weight:600; color:#fff; margin-bottom:8px;">Are you sure you want to switch to Services?</h2>
-      <p style="font-size:12px; color:#94a3b8; margin-bottom:22px;">Powered by glideyyy’s Services</p>
-      <div style="display:flex; gap:10px;">
-        <button type="button" onclick="document.getElementById('servicesModal').style.display='none'" style="flex:1; background:transparent; border:1px solid #262b45; color:#94a3b8; padding:11px; border-radius:11px; font-size:14px; cursor:pointer;">Cancel</button>
-        <a href="https://julene-subestuarine-clementina.ngrok-free.dev/" target="_blank" onclick="document.getElementById('servicesModal').style.display='none'" style="flex:1; background:#5b62e0; color:#fff; padding:11px; border-radius:11px; font-size:14px; font-weight:600; text-decoration:none; display:flex; align-items:center; justify-content:center;">Continue</a>
-      </div>
-    </div>
-  </div>
 </body>
 </html>
