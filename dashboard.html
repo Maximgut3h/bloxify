@@ -454,6 +454,31 @@
       transform: translateY(-2px);
     }
 
+    .impressum-btn {
+      position: fixed !important;
+      inset: auto 24px 20px auto !important;
+      z-index: 9999 !important;
+      pointer-events: auto;
+      text-decoration: none;
+      background: rgba(15, 20, 38, 0.95);
+      border: 1px solid #3b4675;
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      transition: transform 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .impressum-btn:hover {
+      transform: translateY(-2px) !important;
+      border-color: #6366f1;
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(91, 92, 246, 0.35);
+    }
+
     @media (max-width: 950px) {
       .top-bar {
         flex-direction: column;
@@ -561,6 +586,8 @@
     <button class="logout-btn" type="button" onclick="logout()">Log Out</button>
   </main>
 
+  <a href="impressum.html" id="impressumLink" class="impressum-btn">Impressum</a>
+
   <script>
     const ADMIN_DURATION_MS = 5 * 60 * 1000;
     const ADMIN_EXPIRY_KEY = "bloxify_admin_expires_at";
@@ -593,6 +620,7 @@
     const bgNameDisplay = document.getElementById("bgNameDisplay");
     const quickNameInput = document.getElementById("quickNameInput");
     const presetRow = document.getElementById("presetRow");
+    const impressumLink = document.getElementById("impressumLink");
 
     let timerId = null;
     let currentBgIndex = 0;
@@ -733,6 +761,14 @@
       localStorage.removeItem("bloxify_username");
       window.location.href = "login.html";
     }
+
+    impressumLink.addEventListener("click", (e) => {
+      const targetUrl = new URL("impressum.html", window.location.href).href;
+      if (window.location.protocol === "file:") {
+        e.preventDefault();
+        window.location.assign(targetUrl);
+      }
+    });
 
     starBtn.addEventListener("click", (e) => {
       e.stopPropagation();

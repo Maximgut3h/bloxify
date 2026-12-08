@@ -1,7 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+ <script>
+  if (!sessionStorage.getItem("bloxify_entered")) {
+    sessionStorage.setItem("bloxify_entered", "1");
+    window.location.replace("login.html");
+  }
+</script>
+<meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bloxify — Index</title>
   <style>
